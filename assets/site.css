@@ -29,8 +29,12 @@ html{font-family:"Suisse Intl","Helvetica Neue",Arial,sans-serif;font-weight:400
 .back:hover,.back:focus-visible{background:#EFEFEF}
 @media(max-width:809px){.back{position:static;transform:none;align-self:center;margin-bottom:56px}}
 
-/* Images inserted with the CMS must fit the reading column. */
-.essay-body img{max-width:100%;height:auto;display:block}.lightbox p{white-space:pre-line}
+/* Article images align with the wider cover image, not the reading column. */
+.essay-body img{display:block;width:100%;max-width:100%;height:auto;margin:32px auto}
+@media(min-width:1200px){
+  .essay-body img{width:720px;max-width:none;margin-inline:0;position:relative;left:50%;transform:translateX(-50%)}
+}
+.lightbox p{white-space:pre-line}
 
 /* Mobile navigation icons, supplied by the designer. */
 @media(max-width:809px){
