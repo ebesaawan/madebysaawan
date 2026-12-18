@@ -8,16 +8,72 @@ document.querySelectorAll('.site-header nav a[href]').forEach(link=>{
   try{sessionStorage.setItem('madebysaawan-nav-target',link.href)}catch(e){}
  });
 });
-/* Open a Thought after the other entries have completed their staggered exit. */
+/* Carry the selected date and title into the article heading as the list exits. */
 const thoughtsList=document.querySelector('.thoughts');
 if(thoughtsList){
  const entries=Array.from(thoughtsList.querySelectorAll('a.thought[href]'));
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
- let pending=null;
+ let pending=null, selected=null, floating=null;
  let exits=[];
  function revealArticle(destination){
   try{sessionStorage.setItem('madebysaawan-nav-target',destination)}catch(e){}
   location.assign(destination);
+ }
+ function carryHeading(entry,duration){
+  const header=document.querySelector('.site-header');
+  const source=[entry.querySelector('time'),entry.querySelector('h2')];
+  if(!header||source.some(node=>!node))return [];
+  // Use the real article heading layout, including the mobile back-arrow gap,
+  // rather than assuming equal listing and detail widths or font sizes.
+  const probe=document.createElement('main');
+  probe.className='essay thought-heading-probe';
+  probe.setAttribute('aria-hidden','true');
+  probe.style.top=header.offsetHeight+'px';
+  const heading=document.createElement('div');
+  heading.className='essay-head';
+  const back=document.createElement('span');
+  back.className='back';
+  const date=document.createElement('time');
+  const title=document.createElement('h1');
+  date.textContent=source[0].textContent;
+  title.textContent=source[1].textContent;
+  heading.append(back,date,title);
+  probe.append(heading);
+  document.body.append(probe);
+  floating=document.createElement('div');
+  floating.className='thought-heading-flight';
+  floating.setAttribute('aria-hidden','true');
+  document.body.append(floating);
+  const animations=source.map((node,i)=>{
+   const target=[date,title][i];
+   const from=node.getBoundingClientRect(),to=target.getBoundingClientRect();
+   const a=getComputedStyle(node),b=getComputedStyle(target);
+   const scale=from.width/(node.offsetWidth||from.width||1);
+   const clone=document.createElement('span');
+   clone.textContent=node.textContent;
+   Object.assign(clone.style,{
+    position:'fixed',display:'block',margin:'0',padding:'0',
+    fontFamily:b.fontFamily,fontWeight:b.fontWeight,fontStyle:b.fontStyle,
+    color:b.color,textAlign:b.textAlign,overflowWrap:b.overflowWrap
+   });
+   floating.append(clone);
+   const px=(value,factor=1)=>parseFloat(value)*factor+'px';
+   const initial={
+    left:from.left+'px',top:from.top+'px',width:from.width+'px',
+    fontSize:px(a.fontSize,scale),lineHeight:px(a.lineHeight,scale),
+    letterSpacing:px(a.letterSpacing==='normal'?'0':a.letterSpacing,scale),
+    opacity:1
+   };
+   const final={
+    left:to.left+'px',top:(to.top+window.scrollY)+'px',width:to.width+'px',
+    fontSize:b.fontSize,lineHeight:b.lineHeight,
+    letterSpacing:b.letterSpacing==='normal'?'0px':b.letterSpacing,opacity:1
+   };
+   Object.assign(clone.style,initial);
+   return clone.animate([initial,final],{duration,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
+  });
+  probe.remove();
+  return animations;
  }
  entries.forEach(entry=>entry.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||
@@ -29,25 +85,31 @@ if(thoughtsList){
   const destination=entry.href;
   pending=destination;
   thoughtsList.classList.add('intro-finished');
-  // Leave the chosen entry visible; exit the others in reverse reading order.
+  if(!entry.animate){revealArticle(destination);return}
+  selected=entry;
   const others=entries.filter(item=>item!==entry).reverse();
-  if(!others.length||!entry.animate){revealArticle(destination);return}
+  const duration=Math.max(440,260+Math.min(Math.max(others.length-1,0),6)*65);
+  // Measure the hovered title before removing its shadow or original text.
+  const headingAnimations=carryHeading(entry,duration);
+  if(headingAnimations.length)entry.classList.add('is-opening');
   exits=others.map((item,i)=>item.animate([
    {opacity:1,translate:'0 0',filter:'blur(0px)'},
    {opacity:0,translate:'0 24px',filter:'blur(4px)'}
   ],{duration:260,delay:Math.min(i,6)*65,easing:'cubic-bezier(.7,0,.84,0)',fill:'forwards'}));
+  exits.push(...headingAnimations,entry.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}));
   Promise.allSettled(exits.map(animation=>animation.finished)).then(()=>{
    if(pending===destination)revealArticle(destination);
   });
  }));
- window.addEventListener('pagehide',()=>{
-  pending=null;
- });
+ window.addEventListener('pagehide',()=>{pending=null});
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
   pending=null;
   exits.forEach(animation=>animation.cancel());
   exits=[];
+  if(floating)floating.remove();
+  if(selected)selected.classList.remove('is-opening');
+  floating=selected=null;
  });
 }
 
