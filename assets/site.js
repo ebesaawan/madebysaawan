@@ -395,6 +395,53 @@ if(gallery){
  syncProject();
 }
 
+/* Direction-aware compact header. Ignore tiny reversals and iOS overscroll,
+   keep the open menu visible, and always return the header at the top. */
+(function compactScrollHeader(){
+ const header=document.querySelector('.site-header');
+ if(!header)return;
+ const nav=header.querySelector('nav');
+ const compact=matchMedia('(max-width:809px)');
+ const threshold=10;
+ let previous=0,travel=0,direction=0,frame=0;
+ function scrollPosition(){
+  const root=document.scrollingElement||document.documentElement;
+  return Math.max(0,Math.min(window.scrollY,Math.max(0,root.scrollHeight-window.innerHeight)));
+ }
+ function show(){header.classList.remove('mobile-header-hidden')}
+ function reset(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;
+  previous=scrollPosition();
+  travel=direction=0;
+  show();
+ }
+ function update(){
+  frame=0;
+  if(!compact.matches)return;
+  const current=scrollPosition();
+  const delta=current-previous;
+  previous=current;
+  if(current<=threshold||nav?.classList.contains('open')||nav?.classList.contains('menu-closing')||document.documentElement.classList.contains('project-open')){
+   travel=direction=0;
+   show();
+   return;
+  }
+  if(!delta)return;
+  const nextDirection=Math.sign(delta);
+  if(nextDirection!==direction){direction=nextDirection;travel=0}
+  travel+=Math.abs(delta);
+  if(travel>=threshold){
+   header.classList.toggle('mobile-header-hidden',direction>0);
+   travel=0;
+  }
+ }
+ window.addEventListener('scroll',()=>{if(compact.matches&&!frame)frame=requestAnimationFrame(update)},{passive:true});
+ compact.addEventListener('change',reset);
+ window.addEventListener('pageshow',reset);
+ reset();
+})();
+
 /* Scroll-linked desktop header. Fixed-distance progress follows the user's
    scroll, with a short time-based smoothing filter for fast scrolls. */
 (function scrollHeader(){
