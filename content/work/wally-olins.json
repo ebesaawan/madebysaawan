@@ -4,5 +4,5 @@
   "order": 3,
   "description": "",
   "alt": "Wally Olins",
-  "category": "Illustration"
+  "category": ["Illustration"]
 }

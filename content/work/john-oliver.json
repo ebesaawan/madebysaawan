@@ -4,5 +4,5 @@
   "order": 4,
   "description": "",
   "alt": "John Oliver",
-  "category": "Illustration"
+  "category": ["Illustration"]
 }

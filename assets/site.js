@@ -216,22 +216,24 @@ if(gallery){
   link.className='work-project-link';
   tile.append(link);
   const overlay=link.querySelector('.overlay');
-  const label=overlay?.querySelector('.work-category');
+  const labels=Array.from(overlay?.querySelectorAll('.work-category')||[]);
   if(overlay)tile.append(overlay);
-  if(label){
+  labels.forEach(label=>{
    const category=label.textContent.trim();
-   tile.dataset.category=category;
    const button=document.createElement('button');
    button.type='button';
    button.className='work-category';
    button.textContent=category;
+   button.dataset.category=category;
    button.setAttribute('aria-label','Filter work by '+category);
    label.replaceWith(button);
-  }
+  });
   return tile;
  });
  const projectLink=tile=>tile.querySelector('.work-project-link');
- const categories=new Map(tiles.filter(tile=>tile.dataset.category).map(tile=>[tile.dataset.category.toLowerCase(),tile.dataset.category]));
+ const categoryButtons=tile=>Array.from(tile.querySelectorAll('button.work-category'));
+ const tileCategories=tile=>categoryButtons(tile).map(button=>button.dataset.category.toLowerCase());
+ const categories=new Map(tiles.flatMap(tile=>categoryButtons(tile).map(button=>[button.dataset.category.toLowerCase(),button.dataset.category])));
  const filterBar=document.createElement('div');
  filterBar.className='work-filter';
  filterBar.hidden=true;
@@ -260,9 +262,8 @@ if(gallery){
   filterTitle.textContent=category;
   gallery.setAttribute('aria-label',category?'Selected work — '+category:'Selected work');
   tiles.forEach(tile=>{
-   tile.hidden=!!category&&tile.dataset.category!==category;
-   const button=tile.querySelector('.work-category');
-   if(button)button.setAttribute('aria-pressed',String(!!category&&tile.dataset.category===category));
+   tile.hidden=!!category&&!tileCategories(tile).includes(category.toLowerCase());
+   categoryButtons(tile).forEach(button=>button.setAttribute('aria-pressed',String(!!category&&button.dataset.category.toLowerCase()===category.toLowerCase())));
   });
   layout();
  }
@@ -383,7 +384,7 @@ if(gallery){
    history.pushState({workOverlay:true},'',categoryURL(link.href,category));
    syncProject();
   });
-  tile.querySelector('.work-category')?.addEventListener('click',()=>chooseCategory(tile.dataset.category));
+  categoryButtons(tile).forEach(button=>button.addEventListener('click',()=>chooseCategory(button.dataset.category)));
  });
  showAll.addEventListener('click',()=>chooseCategory(''));
  close.addEventListener('click',dismissProject);

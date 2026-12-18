@@ -67,8 +67,11 @@ def gallery(prefix):
         thumbnail=esc(asset_url(w.get("thumbnail") or w["image"],prefix))
         thumbnail_alt=esc(w["title"]) if w.get("thumbnail") else alt
         desc=esc(w.get("description") or "")
-        category=esc(w.get("category") or "")
-        subtitle=f'<span class="work-category">{category}</span>' if category else ""
+        raw_categories=w.get("category") or []
+        if isinstance(raw_categories,str): raw_categories=[raw_categories]
+        categories=list(dict.fromkeys(c.strip() for c in raw_categories if isinstance(c,str) and c.strip()))
+        labels='<span class="work-category-separator" aria-hidden="true">·</span>'.join(f'<span class="work-category">{esc(c)}</span>' for c in categories)
+        subtitle=f'<span class="work-categories">{labels}</span>' if labels else ""
         items.append(f'<a class="work-tile tile-{i+1}" href="{prefix}work/{slug}/" data-project="{slug}" aria-label="{title}" aria-haspopup="dialog"><img src="{thumbnail}" alt="{thumbnail_alt}" loading="lazy"><span class="overlay"><span class="work-title">{title}</span>{subtitle}</span></a>')
         # The rich content may place artwork and text in any order. Without it,
         # show the existing default artwork at full project width.
@@ -76,7 +79,8 @@ def gallery(prefix):
         if not body or re.fullmatch(r'(?:<p>\s*(?:<br\s*/?>)?\s*</p>\s*)+',body,re.I):
             body=f'<img src="{image}" alt="{alt}">'
         intro=f'<p class="project-intro">{desc}</p>' if desc else ''
-        category_label=f'<p class="project-category">{category}</p>' if category else ''
+        category_text=' · '.join(esc(c) for c in categories)
+        category_label=f'<p class="project-category">{category_text}</p>' if category_text else ''
         projects.append(f'<template id="project-{slug}"><header class="project-heading"><h1 id="project-title" tabindex="-1">{title}</h1>{category_label}</header><div class="project-body">{intro}{body}</div></template>')
     return f'<main class="gallery" aria-label="Selected work" data-home="{prefix}">'+''.join(items)+'</main>'+''.join(projects)+f'<dialog class="project-dialog" aria-labelledby="project-title"><button class="project-close" type="button" aria-label="Close project"><img src="{prefix}assets/close_icon.svg" width="29" height="28" alt=""></button><div class="project-scroll" tabindex="0"><div class="project-content"></div></div></dialog>'
 put('index.html',shell('Work',gallery('./'),'./','work'))

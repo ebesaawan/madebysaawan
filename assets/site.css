@@ -352,13 +352,15 @@ html.project-open{overflow:hidden}
   color:#EFEFEF;font-size:14px;font-weight:400;line-height:1.3;
   text-align:left;text-shadow:inherit;cursor:pointer;position:relative;pointer-events:none
 }
-.work-tile button.work-category::after{content:"";position:absolute;inset:-5px -8px}
+.work-tile .work-categories{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;color:#EFEFEF;font-size:14px;line-height:1.3;font-weight:400}
+.work-category-separator{pointer-events:none}
+.work-tile button.work-category::after{content:"";position:absolute;inset:-5px -2px}
 .work-tile:hover button.work-category,.work-tile:has(:focus-visible) button.work-category{pointer-events:auto}
 .work-tile button.work-category:hover,.work-tile button.work-category:focus-visible{color:#fff;text-decoration:none}
-@media(max-width:1199px){.work-tile button.work-category{font-size:12px}}
+@media(max-width:1199px){.work-tile button.work-category,.work-tile .work-categories{font-size:12px}}
 @media(max-width:809px),(hover:none),(pointer:coarse){
   .work-tile button.work-category{pointer-events:auto}
-  .work-tile button.work-category::after{inset:-6px -8px}
+  .work-tile button.work-category::after{inset:-6px -2px}
 }
 .work-filter{display:flex;align-items:baseline;gap:6px;margin:0 24px 24px}
 html.phone-nav-open .work-filter{visibility:hidden}

@@ -4,5 +4,5 @@
   "order": 6,
   "description": "",
   "alt": "Conan O'Brien at the Oscars",
-  "category": "Illustration"
+  "category": ["Illustration"]
 }

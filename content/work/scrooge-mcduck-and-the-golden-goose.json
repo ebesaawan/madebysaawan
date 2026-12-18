@@ -4,5 +4,5 @@
   "order": 2,
   "description": "",
   "alt": "Scrooge McDuck and the Golden Goose",
-  "category": "Illustration"
+  "category": ["Illustration"]
 }

@@ -65,10 +65,12 @@ content:
         type: string
         required: true
       - name: category
-        label: Category
+        label: Categories
         type: select
         required: true
         options:
+          multiple: true
+          min: 1
           values: [Illustration, Branding, Lettering, Calligraphy]
       - name: image
         label: Default artwork / fallback thumbnail
