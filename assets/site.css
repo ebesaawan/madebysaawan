@@ -218,7 +218,7 @@ html.project-open{overflow:hidden}
 }
 
 
-/* Logo intro: the original black art is revealed by the seven hand-traced
+/* Logo intro: the original black art is revealed by the six hand-traced
    paths from Figma; the red guides themselves are never displayed. */
 .logo-pen{opacity:0}
 @media(prefers-reduced-motion:no-preference){
@@ -227,8 +227,8 @@ html.project-open{overflow:hidden}
     stroke-dashoffset:var(--pen-length);
     animation:logo-write var(--pen-duration) linear var(--pen-delay) both
   }
-  .logo-intro .logo-mask-complete{animation:logo-mask-finish 900ms steps(1,end) both}
-  .logo-intro .logo-name{animation:logo-name-enter 340ms cubic-bezier(.22,.72,.25,1) 900ms both}
+  .logo-intro .logo-mask-complete{animation:logo-mask-finish 600ms steps(1,end) both}
+  .logo-intro .logo-name{animation:logo-name-enter 340ms cubic-bezier(.22,.72,.25,1) 400ms both}
 }
 @keyframes logo-write{
   0%{opacity:0;stroke-dashoffset:var(--pen-length)}
@@ -236,4 +236,9 @@ html.project-open{overflow:hidden}
   100%{opacity:1;stroke-dashoffset:0}
 }
 @keyframes logo-mask-finish{from{opacity:0}to{opacity:1}}
-@keyframes logo-name-enter{from{transform:translateY(-34px)}to{transform:translateY(0)}}
+@keyframes logo-name-enter{
+  0%{transform:translateY(-34px)}
+  62%{transform:translateY(2px)}
+  82%{transform:translateY(-.65px)}
+  100%{transform:translateY(0)}
+}
