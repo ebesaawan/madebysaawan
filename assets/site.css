@@ -29,3 +29,11 @@ html{font-family:"Suisse Intl","Helvetica Neue",Arial,sans-serif;font-weight:400
 
 /* Images inserted with the CMS must fit the reading column. */
 .essay-body img{max-width:100%;height:auto;display:block}.lightbox p{white-space:pre-line}
+
+/* Mobile navigation icons, supplied by the designer. */
+@media(max-width:809px){
+  .menu-toggle{width:48px;height:48px;padding:0;align-items:center;justify-content:center;flex-shrink:0;gap:0}
+  .menu-toggle span{display:none}
+  .menu-toggle::before{content:"";display:block;width:32px;height:26px;background:url("hamburger_icon.svg") center/contain no-repeat}
+  .menu-toggle[aria-expanded="true"]::before{width:29px;height:28px;background-image:url("close_icon.svg")}
+}
