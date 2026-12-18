@@ -267,14 +267,66 @@ if(gallery){
   });
   layout();
  }
- function chooseCategory(value){
-  if(value===category)return;
+ // Filter changes are a two-phase transition, with the same easing and
+ // stagger as the Thoughts exit and the normal gallery entrance.
+ let categoryMotion=null;
+ const visibleTiles=()=>tiles.filter(tile=>!tile.hidden);
+ function stopCategoryMotion(){
+  if(!categoryMotion)return;
+  const motion=categoryMotion;
+  categoryMotion=null;
+  motion.animations.forEach(animation=>animation.cancel());
+  gallery.removeAttribute('aria-busy');
+  filterBar.removeAttribute('aria-busy');
+ }
+ function focusCategory(){
+  if(category)showAll.focus({preventScroll:true});
+  else if(tiles.length)projectLink(tiles[0]).focus({preventScroll:true});
+ }
+ function commitCategory(value){
   history.pushState(null,'',categoryURL(home,value));
-  gallery.classList.add('intro-finished');
   applyCategory();
   window.scrollTo(0,0);
-  if(value)showAll.focus({preventScroll:true});
-  else if(tiles.length)projectLink(tiles[0]).focus({preventScroll:true});
+ }
+ async function chooseCategory(value){
+  if(value===category||categoryMotion)return;
+  gallery.classList.add('intro-finished');
+  if(reduceMotion.matches||!gallery.animate){
+   commitCategory(value);
+   focusCategory();
+   return;
+  }
+  const motion={animations:[]};
+  categoryMotion=motion;
+  gallery.setAttribute('aria-busy','true');
+  filterBar.setAttribute('aria-busy','true');
+  try{
+   // Reverse the existing grid first, then swap the filter and layout.
+   const leaving=visibleTiles().reverse();
+   if(!filterBar.hidden)leaving.push(filterBar);
+   motion.animations=leaving.map((node,i)=>node.animate([
+    {opacity:1,translate:'0 0',filter:'blur(0px)'},
+    {opacity:0,translate:'0 24px',filter:'blur(4px)'}
+   ],{duration:260,delay:Math.min(i,6)*65,easing:'cubic-bezier(.7,0,.84,0)',fill:'both'}));
+   await Promise.allSettled(motion.animations.map(animation=>animation.finished));
+   if(categoryMotion!==motion)return;
+   commitCategory(value);
+   motion.animations.forEach(animation=>animation.cancel());
+   // The filter heading and Show all reveal together, followed by the
+   // visible projects in gallery order, without replaying the site header.
+   const entering=visibleTiles();
+   if(!filterBar.hidden)entering.unshift(filterBar);
+   motion.animations=entering.map((node,i)=>node.animate([
+    {opacity:0,translate:'0 24px',filter:'blur(4px)'},
+    {opacity:1,translate:'0 0',filter:'blur(0px)'}
+   ],{duration:440,delay:Math.min(i,6)*65,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'}));
+   await Promise.allSettled(motion.animations.map(animation=>animation.finished));
+  }finally{
+   if(categoryMotion===motion){
+    stopCategoryMotion();
+    focusCategory();
+   }
+  }
  }
  // Measure actual content heights; dense grid placement fills the shortest available column.
  const rowUnit=2, gutter=16;
@@ -379,6 +431,7 @@ if(gallery){
  tiles.forEach(tile=>{
   const link=projectLink(tile);
   link.addEventListener('click',event=>{
+   if(categoryMotion){event.preventDefault();return}
    if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
    event.preventDefault();
    history.pushState({workOverlay:true},'',categoryURL(link.href,category));
@@ -390,7 +443,9 @@ if(gallery){
  close.addEventListener('click',dismissProject);
  d.addEventListener('cancel',event=>{event.preventDefault();dismissProject()});
  d.addEventListener('click',event=>{if(event.target===d)dismissProject()});
- window.addEventListener('popstate',()=>{applyCategory();syncProject()});
+ window.addEventListener('popstate',()=>{stopCategoryMotion();applyCategory();syncProject()});
+ window.addEventListener('pagehide',stopCategoryMotion);
+ reduceMotion.addEventListener('change',()=>{if(reduceMotion.matches)stopCategoryMotion()});
  applyCategory();
  syncProject();
 }
