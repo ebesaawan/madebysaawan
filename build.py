@@ -58,12 +58,15 @@ def gallery(prefix):
         title=esc(w['title'])
         image=esc(asset_url(w["image"],prefix))
         alt=esc(w.get("alt") or w["title"])
+        # An optional gallery-only image never changes the project artwork.
+        thumbnail=esc(asset_url(w.get("thumbnail") or w["image"],prefix))
+        thumbnail_alt=esc(w["title"]) if w.get("thumbnail") else alt
         desc=esc(w.get("description") or "")
         category=esc(w.get("category") or "")
         subtitle=f'<span class="work-category">{category}</span>' if category else ""
-        items.append(f'<a class="work-tile tile-{i+1}" href="{prefix}work/{slug}/" data-project="{slug}" aria-label="{title}" aria-haspopup="dialog"><img src="{image}" alt="{alt}" loading="lazy"><span class="overlay"><span class="work-title">{title}</span>{subtitle}</span></a>')
+        items.append(f'<a class="work-tile tile-{i+1}" href="{prefix}work/{slug}/" data-project="{slug}" aria-label="{title}" aria-haspopup="dialog"><img src="{thumbnail}" alt="{thumbnail_alt}" loading="lazy"><span class="overlay"><span class="work-title">{title}</span>{subtitle}</span></a>')
         # The rich content may place artwork and text in any order. Without it,
-        # show the existing thumbnail at full project width.
+        # show the existing default artwork at full project width.
         body=article_body(w.get('body') or '',prefix).strip()
         if not body or re.fullmatch(r'(?:<p>\s*(?:<br\s*/?>)?\s*</p>\s*)+',body,re.I):
             body=f'<img src="{image}" alt="{alt}">'
