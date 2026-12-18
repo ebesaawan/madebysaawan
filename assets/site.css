@@ -21,7 +21,8 @@
 html{font-family:"Suisse Intl","Helvetica Neue",Arial,sans-serif;font-weight:400}
 .site-header nav [aria-current=page]{font-weight:500}
 .thought h2,.essay h1,.essay-body h2,.essay-body h3{font-family:"Self Modern",Georgia,"Times New Roman",serif;font-weight:500}
-.thought p,.essay-body{font-weight:300}
+.thought p{font-weight:300}
+.essay-body{font-weight:400}
 .essay-body strong,.essay-body b{font-weight:500}
 
 /* Article back control: aligned in the heading gutter on larger screens. */
