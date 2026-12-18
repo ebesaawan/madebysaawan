@@ -25,10 +25,64 @@ if(gallery){
  }
  tiles.forEach(tile=>tile.querySelector('img').addEventListener('load',scheduleLayout));
  window.addEventListener('resize',scheduleLayout,{passive:true});
- const d=document.querySelector('.lightbox'), img=d.querySelector('img'), caption=d.querySelector('p');
- tiles.forEach(tile=>tile.addEventListener('click',()=>{img.src=tile.dataset.image;img.alt=tile.dataset.title;caption.textContent=tile.dataset.title+(tile.dataset.description?'\n'+tile.dataset.description:'');d.showModal()}));
- d.querySelector('.close-lightbox').addEventListener('click',()=>d.close());
- d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ // Pin relative asset and navigation URLs to the document that was loaded.
+ // Otherwise pushState to a nested project URL would change their resolution.
+ const base=document.createElement('base');
+ base.href=document.baseURI;
+ document.head.prepend(base);
+ const d=document.querySelector('.project-dialog');
+ const content=d.querySelector('.project-content');
+ const scroll=d.querySelector('.project-scroll');
+ const close=d.querySelector('.project-close');
+ const home=new URL(gallery.dataset.home,base.href).href;
+ const routes=new Map(tiles.map(tile=>[new URL(tile.href).pathname.replace(/\/$/,''),tile]));
+ let active=null, closing=false;
+ const routeTile=()=>routes.get(location.pathname.replace(/\/index\.html$/,'/').replace(/\/$/,''))||null;
+ function syncProject(){
+  closing=false;
+  const tile=routeTile();
+  if(!tile){
+   if(d.open)d.close();
+   document.documentElement.classList.remove('project-open');
+   document.title='Work | Made by Saawan';
+   if(active)active.focus({preventScroll:true});
+   active=null;
+   return;
+  }
+  if(active===tile&&d.open)return;
+  const template=document.getElementById('project-'+tile.dataset.project);
+  if(!template)return;
+  content.replaceChildren(template.content.cloneNode(true));
+  active=tile;
+  document.title=content.querySelector('h1').textContent+' | Made by Saawan';
+  document.documentElement.classList.add('project-open');
+  if(!d.open)d.showModal();
+  scroll.scrollTop=0;
+  close.focus({preventScroll:true});
+ }
+ function dismissProject(){
+  if(closing||!d.open)return;
+  // A click from the gallery added a history entry. Back restores that entry;
+  // a shared or directly visited link instead returns to the work listing.
+  if(history.state?.workOverlay===true){
+   closing=true;
+   history.back();
+  }else{
+   history.replaceState(null,'',home);
+   syncProject();
+  }
+ }
+ tiles.forEach(tile=>tile.addEventListener('click',event=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  history.pushState({workOverlay:true},'',tile.href);
+  syncProject();
+ }));
+ close.addEventListener('click',dismissProject);
+ d.addEventListener('cancel',event=>{event.preventDefault();dismissProject()});
+ d.addEventListener('click',event=>{if(event.target===d)dismissProject()});
+ window.addEventListener('popstate',syncProject);
+ syncProject();
 }
 
 /* Scroll-linked desktop header. Fixed-distance progress follows the user's

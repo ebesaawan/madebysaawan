@@ -2,7 +2,7 @@
 """Build a clean static site from the Pages CMS collections in dist/."""
 from pathlib import Path
 from html import escape
-import json, re, shutil
+import json, re, shutil, hashlib
 from datetime import date
 from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
@@ -29,9 +29,13 @@ def asset_url(value, prefix):
     if not value: return ''
     if urlsplit(value).scheme in ('http', 'https'): return value
     return prefix + value.lstrip('/')
-def article_body(value):
+def article_body(value, prefix='../../'):
     # Rewrite CMS site-root image URLs into paths relative to the individual post.
-    return re.sub(r'(?i)(\b(?:src|href)=["\'])(?:/)?(assets/[^"\']+)(["\'])', r'\1../../\2\3', value)
+    return re.sub(r'(?i)(\b(?:src|href)=["\'])(?:/)?(assets/[^"\']+)(["\'])', lambda m: m[1] + prefix + m[2] + m[3], value)
+
+def asset_version(name):
+    return hashlib.sha256((ROOT / 'assets' / name).read_bytes()).hexdigest()[:12]
+CSS_VERSION, JS_VERSION = asset_version('site.css'), asset_version('site.js')
 
 def esc(x): return escape(str(x),quote=True)
 def shell(title, body, prefix='', active=None, article=False):
@@ -44,22 +48,33 @@ def shell(title, body, prefix='', active=None, article=False):
 <span class="unavailable" aria-disabled="true">About</span>
 </nav></header>'''
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Made by Saawan</title><meta name="description" content="Art, illustration, design and thoughts by Saawan Ebe."><link rel="stylesheet" href="{prefix}assets/site.css"><script src="{prefix}assets/site.js" defer></script></head><body>{nav}{body}</body></html>'''
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Made by Saawan</title><meta name="description" content="Art, illustration, design and thoughts by Saawan Ebe."><link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_VERSION}"><script src="{prefix}assets/site.js?v={JS_VERSION}" defer></script></head><body>{nav}{body}</body></html>'''
 def put(path, content):
     p=DIST/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content)
 def gallery(prefix):
-    items=[]
+    items, projects = [], []
     for i,w in enumerate(work):
+        slug=esc(w['slug'])
         title=esc(w['title'])
         image=esc(asset_url(w["image"],prefix))
         alt=esc(w.get("alt") or w["title"])
         desc=esc(w.get("description") or "")
         category=esc(w.get("category") or "")
         subtitle=f'<span class="work-category">{category}</span>' if category else ""
-        items.append(f'<button class="work-tile tile-{i+1}" type="button" data-title="{title}" data-image="{image}" data-description="{desc}"><img src="{image}" alt="{alt}" loading="lazy"><span class="overlay"><span class="work-title">{title}</span>{subtitle}</span></button>')
-    return '<main class="gallery" aria-label="Selected work">'+''.join(items)+'''</main><dialog class="lightbox" aria-label="Artwork"><button class="close-lightbox" aria-label="Close artwork" type="button">&times;</button><img alt=""><p></p></dialog>'''
+        items.append(f'<a class="work-tile tile-{i+1}" href="{prefix}work/{slug}/" data-project="{slug}" aria-haspopup="dialog"><img src="{image}" alt="{alt}" loading="lazy"><span class="overlay"><span class="work-title">{title}</span>{subtitle}</span></a>')
+        # The rich content may place artwork and text in any order. Without it,
+        # show the existing thumbnail at full project width.
+        body=article_body(w.get('body') or '',prefix).strip()
+        if not body or re.fullmatch(r'(?:<p>\s*(?:<br\s*/?>)?\s*</p>\s*)+',body,re.I):
+            body=f'<img src="{image}" alt="{alt}">'
+        intro=f'<p class="project-intro">{desc}</p>' if desc else ''
+        category_label=f'<p class="project-category">{category}</p>' if category else ''
+        projects.append(f'<template id="project-{slug}"><header class="project-heading"><h1 id="project-title">{title}</h1>{category_label}</header><div class="project-body">{intro}{body}</div></template>')
+    return f'<main class="gallery" aria-label="Selected work" data-home="{prefix}">'+''.join(items)+'</main>'+''.join(projects)+f'<dialog class="project-dialog" aria-labelledby="project-title"><button class="project-close" type="button" aria-label="Close project" autofocus><img src="{prefix}assets/close_icon.svg" width="29" height="28" alt=""></button><div class="project-scroll" tabindex="0"><div class="project-content"></div></div></dialog>'
 put('index.html',shell('Work',gallery('./'),'./','work'))
 put('work/index.html',shell('Work',gallery('../'),'../','work'))
+for w in work:
+    put(f'work/{w["slug"]}/index.html',shell(w['title'],gallery('../../'),'../../','work'))
 listing=[]
 for e in essays:
     listing.append(f'''<a class="thought" href="{esc(e['slug'])}/"><time>{esc(date_label(e['date']))}</time><h2>{esc(e['title'])}</h2><p>{esc(e['blurb'])}</p></a>''')

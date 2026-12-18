@@ -71,15 +71,20 @@ content:
         options:
           values: [Illustration, Branding, Lettering, Calligraphy]
       - name: image
-        label: Artwork
+        label: Thumbnail / default artwork
         type: image
         required: true
       - name: alt
         label: Image alt text
         type: string
       - name: description
-        label: Description (optional)
+        label: Intro (optional)
         type: text
+      - name: body
+        label: Project content (optional, replaces default artwork)
+        type: rich-text
+        options:
+          format: html
       - name: order
         label: Display order
         type: number

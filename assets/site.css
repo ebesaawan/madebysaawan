@@ -108,3 +108,44 @@ a:hover{color:#f24a35;text-decoration:none}
 /* Current listing links are not interactive on hover; an article links back to its parent listing. */
 .site-header nav a[aria-current="page"]:hover{color:inherit;text-decoration:none;cursor:default}
 .site-header nav a.article-parent{font-weight:inherit}
+
+/* Project detail: a fixed, fully rounded overlay with an independently scrolling interior. */
+html.project-open{overflow:hidden}
+.project-dialog{
+  width:min(1000px,calc(100% - 48px));height:calc(100vh - 48px);height:calc(100dvh - 48px);
+  max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:20px;
+  background:#fff;color:#111;overflow:hidden;
+  box-shadow:0 12px 32px rgba(0,0,0,.085),0 3px 8px rgba(0,0,0,.025)
+}
+.project-dialog::backdrop{background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.project-close{
+  position:absolute;top:16px;right:16px;z-index:2;display:grid;place-items:center;
+  width:48px;height:48px;padding:0;border:0;border-radius:8px;background:#fff;cursor:pointer
+}
+.project-close img{display:block;width:29px;height:28px}
+.project-close:hover,.project-close:focus-visible{background:#EFEFEF}
+.project-scroll{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable both-edges}
+.project-content{width:100%;padding:96px 32px 64px;margin:auto}
+.project-heading{max-width:480px;margin:0 auto 96px}
+.project-heading h1{font-family:"Self Modern",Georgia,serif;font-weight:500;font-size:26px;line-height:1.2;letter-spacing:-.025em;margin:0}
+.project-category{font-size:14px;line-height:1.4;color:#888;margin:12px 0 0}
+.project-body{width:100%;max-width:800px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:40px;font-size:16px;line-height:1.6;font-weight:300;color:#555;overflow-wrap:anywhere}
+.project-body>*{width:100%;max-width:480px;margin:0}
+.project-body>:is(img,figure,picture),.project-body>*:has(img){max-width:800px}
+.project-body img{display:block;width:100%;max-width:100%;height:auto;border-radius:16px}
+.project-body h2,.project-body h3{font-weight:500;color:#111;line-height:1.3}
+.project-body h2{font-size:22px}
+.project-body h3{font-size:18px}
+.project-body strong,.project-body b{font-weight:500;color:#111}
+.project-body .project-intro{white-space:pre-line}
+.project-body figure figcaption{font-size:14px;color:#777;margin-top:12px}
+@media(max-width:809px){
+ .project-dialog{width:calc(100% - 24px);height:calc(100vh - 24px);height:calc(100dvh - 24px);border-radius:16px}
+ .project-content{padding:76px 20px 40px}
+ .project-close{top:8px;right:8px}
+ .project-heading{margin-bottom:56px}
+ .project-heading h1{font-size:24px}
+ .project-category{font-size:12px}
+ .project-body{gap:28px}
+ .project-body img{border-radius:12px}
+}
