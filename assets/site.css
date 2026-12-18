@@ -278,8 +278,9 @@ html.project-open{overflow:hidden}
   .logo-intro :is(.work-tile,.thought):nth-child(5){--intro-stagger:260ms}
   .logo-intro :is(.work-tile,.thought):nth-child(6){--intro-stagger:325ms}
   .logo-intro :is(.work-tile,.thought):nth-child(n+7){--intro-stagger:390ms}
-  /* Directly linked project overlays can be opened immediately, as before. */
-  .logo-intro.project-open .gallery .work-tile{animation:none}
+  /* Once a project opens, keep the gallery settled for the rest of this document.
+     Do not tie the entrance animation to the temporary modal-open state. */
+  .logo-intro .gallery.intro-finished .work-tile{animation:none}
 }
 @media(min-width:810px) and (prefers-reduced-motion:no-preference){
   .logo-intro .site-header nav{

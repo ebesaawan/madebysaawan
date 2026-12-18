@@ -102,6 +102,8 @@ if(gallery){
    active=tile;
    document.title=content.querySelector('h1').textContent+' | Made by Saawan';
   }
+  // Preserve the revealed gallery when the overlay is opened and dismissed.
+  gallery.classList.add('intro-finished');
   document.documentElement.classList.add('project-open');
   if(!d.open){
    d.classList.remove('is-visible');
