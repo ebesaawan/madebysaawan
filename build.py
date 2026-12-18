@@ -8,9 +8,7 @@ def load(name): return json.loads((ROOT/'content'/name).read_text())
 work, essays = load('work.json'), load('thoughts.json')
 def esc(x): return escape(str(x),quote=True)
 def shell(title, body, prefix='', active=None, article=False):
-    nav = ''
-    if not article:
-        nav = f'''<header class="site-header">
+    nav = f'''<header class="site-header">
 <a class="logo" href="{prefix}"><img src="{prefix}assets/logo.svg" alt="Made by Saawan"></a>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Toggle menu"><span></span><span></span></button>
 <nav id="nav" aria-label="Main navigation">
@@ -39,4 +37,4 @@ for i,e in enumerate(essays):
     prev= f'<a href="../{esc(essays[i-1]["slug"])}/">‹ {esc(essays[i-1]["title"])}</a>' if i>0 else '<span></span>'
     next= f'<a href="../{esc(essays[i+1]["slug"])}/">{esc(essays[i+1]["title"])} ›</a>' if i+1<len(essays) else '<span></span>'
     article=f'''<main class="essay"><a class="back" href="../" aria-label="Back to Thoughts">←</a><div class="essay-head"><time>{esc(e['date'])}</time><h1>{esc(e['title'])}</h1></div><img class="banner" src="../../{esc(e['image'])}" alt="{esc(e['alt'])}"><div class="essay-body">{body}</div><nav class="essay-nav" aria-label="Other essays">{prev}{next}</nav></main>'''
-    put(f'thoughts/{e["slug"]}/index.html',shell(e['title'],article,'../../',article=True))
+    put(f'thoughts/{e["slug"]}/index.html',shell(e['title'],article,'../../','thoughts',article=True))
