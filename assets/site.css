@@ -40,3 +40,23 @@ html{font-family:"Suisse Intl","Helvetica Neue",Arial,sans-serif;font-weight:400
 
 /* Text-link hover color. */
 a:hover{color:#f24a35;text-decoration:none}
+
+/* Desktop navigation: fixed elements animate independently of the page flow. */
+@media(min-width:810px){
+  .site-header.scroll-header{display:block;padding:0;height:279px;z-index:40}
+  .site-header.scroll-header::before{
+    content:"";position:fixed;top:0;left:0;right:0;height:60px;
+    background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    opacity:var(--header-glass,0);pointer-events:none;z-index:1
+  }
+  .site-header.scroll-header .logo{
+    position:fixed;top:0;left:0;width:200px;height:37px;
+    transform-origin:top left;transform:translate3d(var(--logo-x,calc(50vw - 100px)),var(--logo-y,100px),0) scale(var(--logo-scale,1));
+    z-index:2
+  }
+  .site-header.scroll-header nav{
+    position:fixed;top:0;left:0;width:max-content;
+    transform:translate3d(var(--nav-x,calc(50vw - 50%)),var(--nav-y,205px),0);
+    z-index:2
+  }
+}
