@@ -153,3 +153,22 @@ html.project-open{overflow:hidden}
 .project-heading h1:focus{outline:none}
 
 .project-scroll::-webkit-scrollbar{display:none}
+
+
+/* Project motion: slide in from below, decelerating into the resting position.
+   Slide out faster with an accelerating curve, while fading the backdrop. */
+.project-dialog{
+  transform:translateY(100vh);transform:translateY(100dvh);
+  transition:transform 260ms cubic-bezier(.55,.05,.85,.45)
+}
+.project-dialog.is-visible{
+  transform:translateY(0);
+  transition-duration:340ms;
+  transition-timing-function:cubic-bezier(.12,.75,.25,1)
+}
+.project-dialog::backdrop{opacity:0;transition:opacity 260ms ease-in}
+.project-dialog.is-visible::backdrop{opacity:1;transition-duration:340ms;transition-timing-function:ease-out}
+@media(prefers-reduced-motion:reduce){
+  .project-dialog,.project-dialog.is-visible{transform:none;transition:none}
+  .project-dialog::backdrop{transition:none}
+}

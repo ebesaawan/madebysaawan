@@ -36,30 +36,58 @@ if(gallery){
  const close=d.querySelector('.project-close');
  const home=new URL(gallery.dataset.home,base.href).href;
  const routes=new Map(tiles.map(tile=>[new URL(tile.href).pathname.replace(/\/$/,''),tile]));
- let active=null, closing=false;
+ let active=null, closing=false, exitTimer=0, entryFrame=0;
+ const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
  const routeTile=()=>routes.get(location.pathname.replace(/\/index\.html$/,'/').replace(/\/$/,''))||null;
- function syncProject(){
+ function finishClose(){
+  if(routeTile())return;
+  clearTimeout(exitTimer);
+  exitTimer=0;
   closing=false;
+  if(d.open)d.close();
+  document.documentElement.classList.remove('project-open');
+  document.title='Work | Made by Saawan';
+  if(active)active.focus({preventScroll:true});
+  active=null;
+ }
+ function syncProject(){
+  clearTimeout(exitTimer);
+  cancelAnimationFrame(entryFrame);
+  exitTimer=entryFrame=0;
   const tile=routeTile();
   if(!tile){
-   if(d.open)d.close();
-   document.documentElement.classList.remove('project-open');
-   document.title='Work | Made by Saawan';
-   if(active)active.focus({preventScroll:true});
-   active=null;
+   if(!d.open){finishClose();return}
+   closing=true;
+   d.classList.remove('is-visible');
+   if(reduceMotion.matches)finishClose();
+   else exitTimer=setTimeout(finishClose,300);
    return;
   }
-  if(active===tile&&d.open)return;
-  const template=document.getElementById('project-'+tile.dataset.project);
-  if(!template)return;
-  content.replaceChildren(template.content.cloneNode(true));
-  active=tile;
-  document.title=content.querySelector('h1').textContent+' | Made by Saawan';
+  closing=false;
+  const changed=active!==tile||!d.open;
+  if(changed){
+   const template=document.getElementById('project-'+tile.dataset.project);
+   if(!template)return;
+   content.replaceChildren(template.content.cloneNode(true));
+   active=tile;
+   document.title=content.querySelector('h1').textContent+' | Made by Saawan';
+  }
   document.documentElement.classList.add('project-open');
-  if(!d.open)d.showModal();
-  scroll.scrollTop=0;
-  content.querySelector('h1').focus({preventScroll:true});
+  if(!d.open){
+   d.classList.remove('is-visible');
+   d.showModal();
+   // Establish the offscreen starting position before moving the panel.
+   void d.offsetHeight;
+   entryFrame=requestAnimationFrame(()=>d.classList.add('is-visible'));
+  }else d.classList.add('is-visible');
+  if(changed){
+   scroll.scrollTop=0;
+   content.querySelector('h1').focus({preventScroll:true});
+  }
  }
+ d.addEventListener('transitionend',event=>{
+  if(event.target===d&&event.propertyName==='transform'&&closing&&!routeTile())finishClose();
+ });
  function dismissProject(){
   if(closing||!d.open)return;
   // A click from the gallery added a history entry. Back restores that entry;
