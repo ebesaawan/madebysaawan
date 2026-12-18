@@ -40,7 +40,7 @@ def shell(title, body, prefix='', active=None, article=False):
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Toggle menu"><span></span><span></span></button>
 <nav id="nav" aria-label="Main navigation">
 <a href="{prefix}" {'aria-current="page"' if active=='work' else ''}>Work</a>
-<a href="{prefix}thoughts/" {'aria-current="page"' if active=='thoughts' else ''}>Thoughts</a>
+<a href="{prefix}thoughts/" {'class="article-parent"' if article else ('aria-current="page"' if active=='thoughts' else '')}>Thoughts</a>
 <span class="unavailable" aria-disabled="true">About</span>
 </nav></header>'''
     return f'''<!doctype html>
