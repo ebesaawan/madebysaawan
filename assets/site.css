@@ -1,4 +1,4 @@
-*{box-sizing:border-box}html{color:#111;background:#fff;font-family:"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}body{margin:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}button:focus-visible,a:focus-visible{outline:2px solid #333;outline-offset:4px}.site-header{height:320px;display:flex;align-items:center;flex-direction:column;padding-top:120px;gap:84px;position:relative}.logo{width:280px;height:52px;display:block}.logo img{width:100%;height:100%;display:block}.site-header nav{display:flex;align-items:center;justify-content:center;gap:24px;font-size:14px;line-height:1.3}.site-header nav a:hover{color:#808080;text-decoration:none}.site-header nav [aria-current=page]{font-weight:700}.unavailable{cursor:default}.menu-toggle{display:none}/* Masonry gallery: equal-width columns with artwork kept at its natural aspect ratio. */
+*{box-sizing:border-box}html{color:#111;background:#fff;font-family:"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}body{margin:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}button:focus-visible,a:focus-visible{outline:2px solid #333;outline-offset:4px}.site-header{height:320px;display:flex;align-items:center;flex-direction:column;padding-top:120px;gap:84px;position:relative}.logo{width:280px;height:52px;display:block}.logo>img{width:100%;height:100%;display:block}.phone-logo{display:none}.site-header nav{display:flex;align-items:center;justify-content:center;gap:24px;font-size:14px;line-height:1.3}.site-header nav a:hover{color:#808080;text-decoration:none}.site-header nav [aria-current=page]{font-weight:700}.unavailable{cursor:default}.menu-toggle{display:none}/* Masonry gallery: equal-width columns with artwork kept at its natural aspect ratio. */
 .gallery{margin:0 24px 80px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
 .gallery.masonry-ready{grid-auto-rows:2px;grid-auto-flow:row dense;row-gap:0}
 .work-tile{display:block;width:100%;min-width:0;align-self:start;border:0;border-radius:16px;background:#f5f5f5;padding:0;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
@@ -185,4 +185,23 @@ html.project-open{overflow:hidden}
     transform-origin:center;
     animation:control-icon-bounce 400ms cubic-bezier(.35,0,.25,1) both
   }
+}
+
+/* Phone navigation — Figma "mobile nav closed" and "mobile nav open".
+   Keep the existing tablet and desktop headers unchanged. */
+@media(max-width:599px){
+  .site-header{height:81px;padding:24px;gap:12px}
+  .site-header .logo{width:179.214px;height:33px;flex-shrink:0}
+  .site-header .logo>img{display:none}
+  .phone-logo{display:block;position:relative;width:179.214px;height:33px}
+  .phone-logo img{position:absolute;display:block}
+  .phone-logo-script{top:1.266px;left:.387px;transform:rotate(-1.52deg)}
+  .phone-logo-signature{top:2.36px;left:98.69px}
+  .menu-toggle{position:absolute;right:18px;top:13px}
+  .menu-toggle::before{width:32px;height:11.8px;background-image:url("phone-hamburger.svg")}
+  .menu-toggle[aria-expanded="true"]::before{width:28.5524px;height:27.2728px;background-image:url("phone-close.svg")}
+  html.phone-nav-open{overflow:hidden}
+  html.phone-nav-open .site-header{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .site-header nav{top:81px;height:calc(100vh - 81px);height:calc(100dvh - 81px);padding:20px 24px 24px;overflow:auto;overscroll-behavior:contain;align-items:flex-start;justify-content:flex-start;gap:46px;background:#fff;color:#000;font-family:"Suisse Intl","Helvetica Neue",Arial,sans-serif;font-size:28px;font-weight:300;line-height:34px}
+  .site-header nav [aria-current=page]{font-weight:300}
 }
