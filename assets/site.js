@@ -58,7 +58,7 @@ if(gallery){
   document.documentElement.classList.add('project-open');
   if(!d.open)d.showModal();
   scroll.scrollTop=0;
-  close.focus({preventScroll:true});
+  content.querySelector('h1').focus({preventScroll:true});
  }
  function dismissProject(){
   if(closing||!d.open)return;
