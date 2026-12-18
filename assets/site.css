@@ -232,7 +232,7 @@ html.project-open{overflow:hidden}
      original top edge without cutting off the letters. */
   .logo-intro .logo-art{overflow:visible}
   .logo-intro .logo-name-window{animation:logo-window-open 640ms steps(1,end) both}
-  .logo-intro .logo-name{animation:logo-name-enter 580ms linear 460ms both}
+  .logo-intro .logo-name{transform-box:fill-box;transform-origin:50% 100%;animation:logo-name-enter 580ms linear 460ms both}
 }
 @keyframes logo-write{
   0%{opacity:0;stroke-dashoffset:var(--pen-length)}
@@ -242,14 +242,23 @@ html.project-open{overflow:hidden}
 @keyframes logo-mask-finish{from{opacity:0}to{opacity:1}}
 @keyframes logo-window-open{from{transform:translateY(0)}to{transform:translateY(-8px)}}
 @keyframes logo-name-enter{
-  0%{transform:translateY(-34px);animation-timing-function:cubic-bezier(.35,0,.8,.55)}
-  31%{transform:translateY(0);animation-timing-function:ease-out}
-  47%{transform:translateY(-7.5px);animation-timing-function:ease-in}
-  64%{transform:translateY(0);animation-timing-function:ease-out}
-  74%{transform:translateY(-3.5px);animation-timing-function:ease-in}
-  84%{transform:translateY(0);animation-timing-function:ease-out}
-  92%{transform:translateY(-1.3px);animation-timing-function:ease-in}
-  100%{transform:translateY(0)}
+  /* Stretch in flight, compress on impact and gently compress again
+     at each apex. Each rebound loses energy and deformation. */
+  0%{transform:translateY(-34px) scale(.96,1.09);animation-timing-function:cubic-bezier(.35,0,.8,.55)}
+  23%{transform:translateY(-5.5px) scale(.955,1.10);animation-timing-function:ease-in}
+  31%{transform:translateY(0) scale(1.065,.88);animation-timing-function:ease-out}
+  38%{transform:translateY(-4.5px) scale(.96,1.09);animation-timing-function:ease-out}
+  47%{transform:translateY(-7.5px) scale(1.025,.96);animation-timing-function:ease-in}
+  55%{transform:translateY(-5px) scale(.975,1.055);animation-timing-function:ease-in}
+  64%{transform:translateY(0) scale(1.04,.93);animation-timing-function:ease-out}
+  69%{transform:translateY(-2.4px) scale(.98,1.05);animation-timing-function:ease-out}
+  74%{transform:translateY(-3.5px) scale(1.016,.974);animation-timing-function:ease-in}
+  79%{transform:translateY(-2px) scale(.99,1.025);animation-timing-function:ease-in}
+  84%{transform:translateY(0) scale(1.025,.96);animation-timing-function:ease-out}
+  88%{transform:translateY(-.9px) scale(.99,1.025);animation-timing-function:ease-out}
+  92%{transform:translateY(-1.3px) scale(1.009,.985);animation-timing-function:ease-in}
+  98%{transform:translateY(0) scale(1.008,.985);animation-timing-function:ease-out}
+  100%{transform:translateY(0) scale(1,1)}
 }
 
 /* First-load sequence follows the existing 1040ms logo intro:
