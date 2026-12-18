@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Qlicket Logo",
+    "slug": "qlicket-logo",
+    "image": "assets/work-1.jpg"
+  },
+  {
+    "title": "Scrooge McDuck and the Golden Goose",
+    "slug": "scrooge-mcduck-and-the-golden-goose",
+    "image": "assets/work-2.jpg"
+  },
+  {
+    "title": "Wally Olins",
+    "slug": "wally-olins",
+    "image": "assets/work-3.jpg"
+  },
+  {
+    "title": "John Oliver",
+    "slug": "john-oliver",
+    "image": "assets/work-4.jpg"
+  },
+  {
+    "title": "Zohran Mamdani Caricature of the NYC Mayor",
+    "slug": "zohran-mamdani-caricature-of-the-nyc-mayor",
+    "image": "assets/work-5.jpg"
+  },
+  {
+    "title": "Conan O'Brien at the Oscars",
+    "slug": "conan-o-brien-at-the-oscars",
+    "image": "assets/work-6.jpg"
+  }
+]

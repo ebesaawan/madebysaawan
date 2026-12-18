@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "our-tryst-with-hope",
+    "title": "Our Tryst With Hope",
+    "date": "May 30, 2026",
+    "blurb": "A word, a myth, and what remains.",
+    "image": "assets/article-1.jpg",
+    "alt": "Orange Flower"
+  },
+  {
+    "slug": "the-illusion-of-more",
+    "title": "The Illusion of More",
+    "date": "Mar 29, 2026",
+    "blurb": "What an old short story taught me about money and meaning.",
+    "image": "assets/article-2.jpg",
+    "alt": ""
+  },
+  {
+    "slug": "reason-or-randomness",
+    "title": "Reason or Randomness",
+    "date": "Oct 8, 2025",
+    "blurb": "Why we look for patterns even when life is just noise!",
+    "image": "assets/article-3.jpg",
+    "alt": "Green Fern"
+  }
+]
