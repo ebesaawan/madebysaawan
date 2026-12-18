@@ -118,8 +118,8 @@ if(gallery){
 (function scrollHeader(){
   const header=document.querySelector('.site-header');
   if(!header)return;
-  const nav=header.querySelector('nav');
-  if(!nav)return;
+  const nav=header.querySelector('nav'), logo=header.querySelector('.logo');
+  if(!nav||!logo)return;
   const desktop=matchMedia('(min-width:810px)');
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const distance=220;
@@ -131,12 +131,14 @@ if(gallery){
     const margin=Math.max(32,w*.05);
     const navWidth=nav.offsetWidth;
     const navHeight=nav.offsetHeight;
-    const scale=mix(1,.76,p);
-    header.style.setProperty('--logo-x',mix((w-200)/2,margin,p)+'px');
-    header.style.setProperty('--logo-y',mix(100,(60-37*.76)/2,p)+'px');
+    const logoWidth=logo.offsetWidth,logoHeight=logo.offsetHeight;
+    const compactScale=152/logoWidth;
+    const scale=mix(1,compactScale,p);
+    header.style.setProperty('--logo-x',mix((w-logoWidth)/2,margin,p)+'px');
+    header.style.setProperty('--logo-y',mix(120,(60-logoHeight*compactScale)/2,p)+'px');
     header.style.setProperty('--logo-scale',String(scale));
     header.style.setProperty('--nav-x',mix((w-navWidth)/2,w-margin-navWidth,p)+'px');
-    header.style.setProperty('--nav-y',mix(205,(60-navHeight)/2,p)+'px');
+    header.style.setProperty('--nav-y',mix(256,(60-navHeight)/2,p)+'px');
     header.style.setProperty('--header-glass',String(clamp((p-.5)*2,0,1)));
   }
   function getTarget(){return clamp(window.scrollY/distance,0,1)}
