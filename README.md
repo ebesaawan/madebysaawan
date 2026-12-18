@@ -1,16 +1,19 @@
 # Made by Saawan
 
-Independent static portfolio. GitHub Pages can serve the files directly from the root of the default branch; no framework, build service or Framer runtime is required.
+Independent static portfolio hosted on GitHub Pages, with Pages CMS for content editing.
 
-## Update content
+## Publishing content
 
-- `content/work.json`: artwork titles and local image paths.
-- `content/thoughts.json`: essay titles, dates, descriptions, cover images, and slugs.
-- `content/<slug>.html`: article body.
-- `assets/`: artwork, logo, CSS, and small interaction script.
+1. Sign in to https://app.pagescms.org/ and open `ebesaawan/madebysaawan` on `main`.
+2. Choose **Thoughts** or **Work**, edit an entry or create a new one, and save.
+3. GitHub Actions regenerates and deploys the site. Check the repository Actions tab for progress.
 
-Run `python3 build.py` after editing the content. Commit the generated pages along with the content. Preview with `python3 -m http.server 8000` from this folder.
+Thoughts entries live in `content/thoughts/*.json` and Work entries in `content/work/*.json`. Each entry's filename is its URL slug. The article cover is optional, and article bodies use HTML via the rich-text editor. Work display order is numeric. The original content files outside these collection folders are retained as a migration backup; the build no longer reads them. Do not edit those backup files.
 
-GitHub Pages: Settings → Pages → Deploy from a branch → main → / (root). Do not change domain DNS until the test version has been reviewed.
+## Development
 
-The original gallery and essays are imported from the user's published Framer site. The original logo and images are local. The supplied OpenType files for Suisse Int'l Light, Regular, Medium and Self Modern Book are in assets/fonts/. Keep the appropriate web-hosting and public-repository license permissions in place. About is noninteractive, as on the source website, pending content. The gallery uses an accessible lightbox for viewing individual images.
+Run `python3 build.py` to regenerate a clean `dist/` containing only public HTML and assets. Preview it with `python3 -m http.server 8000 --directory dist`.
+
+For automatic deployment, set repository Settings → Pages → Source to **GitHub Actions**. The workflow is `.github/workflows/pages.yml`. The initial static pages at the repository root are retained as a fallback until the Pages source is switched.
+
+The original logo and images are local. The supplied OpenType files for Suisse Int'l Light, Regular, Medium and Self Modern Book are in assets/fonts/. Keep the appropriate web-hosting and public-repository license permissions in place. About is noninteractive pending content. The gallery uses an accessible lightbox.

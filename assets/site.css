@@ -26,3 +26,6 @@ html{font-family:"Suisse Intl","Helvetica Neue",Arial,sans-serif;font-weight:400
 .back img{display:block;width:31px;height:28px}
 .back:hover,.back:focus-visible{background:#EFEFEF}
 @media(max-width:809px){.back{position:static;transform:none;align-self:center;margin-bottom:56px}}
+
+/* Images inserted with the CMS must fit the reading column. */
+.essay-body img{max-width:100%;height:auto;display:block}.lightbox p{white-space:pre-line}

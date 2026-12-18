@@ -12,7 +12,7 @@ if(gallery){
  }
  layout();mq.addEventListener('change',layout);mid.addEventListener('change',layout);
  const d=document.querySelector('.lightbox'), img=d.querySelector('img'), caption=d.querySelector('p');
- tiles.forEach(tile=>tile.addEventListener('click',()=>{img.src=tile.dataset.image;img.alt=tile.dataset.title;caption.textContent=tile.dataset.title;d.showModal()}));
+ tiles.forEach(tile=>tile.addEventListener('click',()=>{img.src=tile.dataset.image;img.alt=tile.dataset.title;caption.textContent=tile.dataset.title+(tile.dataset.description?'\n'+tile.dataset.description:'');d.showModal()}));
  d.querySelector('.close-lightbox').addEventListener('click',()=>d.close());
  d.addEventListener('click',e=>{if(e.target===d)d.close()});
 }
