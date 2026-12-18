@@ -60,3 +60,8 @@ a:hover{color:#f24a35;text-decoration:none}
     z-index:2
   }
 }
+
+/* Mobile navigation stays compact while scrolling. */
+@media(max-width:809px){
+  .site-header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+}
