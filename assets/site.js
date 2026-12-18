@@ -9,7 +9,8 @@ if(gallery){
  function layout(){
   layoutFrame=0;
   tiles.forEach(tile=>{
-   const height=tile.getBoundingClientRect().height;
+   // Use the untransformed layout height, even while a tile is hovered.
+   const height=parseFloat(getComputedStyle(tile).height)||tile.offsetHeight;
    const span=Math.max(1,Math.ceil((height+gutter)/rowUnit));
    const value='span '+span;
    if(tile.style.gridRowEnd!==value)tile.style.gridRowEnd=value;

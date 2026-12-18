@@ -89,3 +89,13 @@ a:hover{color:#f24a35;text-decoration:none}
   .thought,.thought::before{transition:none}
   .thought:hover{transform:none}
 }
+
+
+/* Work: match the Thoughts card elevation without reflowing the masonry. */
+.work-tile{transform-origin:center;transition:transform 220ms cubic-bezier(.2,.75,.25,1),box-shadow 220ms ease}
+@media(min-width:810px) and (hover:hover) and (pointer:fine){
+  .work-tile:hover{transform:scale(1.025);z-index:1;box-shadow:0 12px 32px rgba(0,0,0,.085),0 3px 8px rgba(0,0,0,.025),0 0 0 1px rgba(0,0,0,.06)}
+}
+@media(prefers-reduced-motion:reduce){
+  .work-tile:hover{transform:none}
+}
