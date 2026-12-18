@@ -194,8 +194,13 @@ html.project-open{overflow:hidden}
   .site-header .logo{width:min(179.214px,calc(100% - 48px));height:auto;flex-shrink:0}
   .site-header .logo img{height:auto}
   .menu-toggle{position:absolute;right:18px;top:13px}
-  .menu-toggle::before{width:32px;height:11.8px;background-image:url("phone-hamburger.svg")}
-  .menu-toggle[aria-expanded="true"]::before{width:28.5524px;height:27.2728px;background-image:url("phone-close.svg")}
+  /* Morph the same two strokes between the Figma icon geometries. */
+  .menu-toggle::before{display:none}
+  .menu-toggle span{display:block;position:absolute;left:50%;top:50%;width:32px;height:1.8px;background:#000;transform-origin:center;transition:transform 260ms cubic-bezier(.25,.75,.25,1)}
+  .menu-toggle span:first-child{transform:translate(-50%,calc(-50% - 5px)) rotate(0deg) scaleX(1)}
+  .menu-toggle span:last-child{transform:translate(-50%,calc(-50% + 5px)) rotate(0deg) scaleX(1)}
+  .menu-toggle[aria-expanded="true"] span:first-child{transform:translate(calc(-50% + .64px),-50%) rotate(45deg) scaleX(1.149)}
+  .menu-toggle[aria-expanded="true"] span:last-child{transform:translate(calc(-50% - .64px),-50%) rotate(-45deg) scaleX(1.149)}
   html.phone-nav-open{overflow:hidden}
   html.phone-nav-open .site-header{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
   .site-header nav{top:81px;height:calc(100vh - 81px);height:calc(100dvh - 81px);padding:20px 24px 24px;overflow:auto;overscroll-behavior:contain;align-items:flex-start;justify-content:flex-start;gap:46px;background:#fff;color:#000;font-family:"Suisse Intl","Helvetica Neue",Arial,sans-serif;font-size:28px;font-weight:300;line-height:34px}
