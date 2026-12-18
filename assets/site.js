@@ -127,11 +127,16 @@ if(articleBack){
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||
      event.shiftKey||event.altKey||(articleBack.target&&articleBack.target!=='_self'))return;
   if(exitAnimation){event.preventDefault();return}
-  if(reduced.matches||!icon||!icon.animate)return;
+  const destination=articleBack.href;
+  // Treat the article back arrow like same-tab navigation to Thoughts.
+  // The destination's boot script reveals the list without replaying the logo.
+  const markDestination=()=>{
+   try{sessionStorage.setItem('madebysaawan-nav-target',destination)}catch(e){}
+  };
+  if(reduced.matches||!icon||!icon.animate){markDestination();return}
   event.preventDefault();
   // Stop the hover bounce so it cannot compete with the exit motion.
   icon.style.animation='none';
-  const destination=articleBack.href;
   const animation=icon.animate([
    {transform:'translateX(0)',opacity:1,offset:0,easing:'cubic-bezier(.2,.7,.3,1)'},
    {transform:'translateX(12px)',opacity:1,offset:.32,easing:'cubic-bezier(.5,0,.8,.45)'},
@@ -139,7 +144,7 @@ if(articleBack){
    {transform:'translateX(-144px)',opacity:0,offset:1}
   ],{duration:380,fill:'forwards'});
   exitAnimation=animation;
-  const navigate=()=>{if(exitAnimation===animation)location.assign(destination)};
+  const navigate=()=>{if(exitAnimation===animation){markDestination();location.assign(destination)}};
   animation.finished.then(navigate,navigate);
  });
  // A browser Back/Forward cache restore must not leave the arrow hidden.
