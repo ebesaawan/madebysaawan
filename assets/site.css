@@ -321,3 +321,14 @@ html.project-open{overflow:hidden}
     transition-delay:var(--menu-enter-delay)
   }
 }
+
+/* The selected Thought's date/title are measured against the real detail layout. */
+.thought-heading-probe{position:absolute!important;left:50%!important;transform:translateX(-50%)!important;visibility:hidden!important;pointer-events:none!important;margin-bottom:0!important}
+.thought-heading-probe,.thought-heading-probe *{animation:none!important}
+.thought-heading-flight{position:fixed;inset:0;z-index:39;pointer-events:none;overflow:hidden}
+.thought.is-opening time,.thought.is-opening h2{visibility:hidden}
+.thought.is-opening::before{opacity:0}
+@keyframes thought-heading-arrival{from{opacity:.7}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  .page-intro:not(.logo-intro) .essay > .essay-head{animation:thought-heading-arrival 140ms ease-out both}
+}
