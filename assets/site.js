@@ -8,7 +8,7 @@ document.querySelectorAll('.site-header nav a[href]').forEach(link=>{
   try{sessionStorage.setItem('madebysaawan-nav-target',link.href)}catch(e){}
  });
 });
-/* Carry the selected date and title into the article heading as the list exits. */
+/* Exit other Thoughts first, then carry the selected date and title to the article heading. */
 const thoughtsList=document.querySelector('.thoughts');
 if(thoughtsList){
  const entries=Array.from(thoughtsList.querySelectorAll('a.thought[href]'));
@@ -88,17 +88,21 @@ if(thoughtsList){
   if(!entry.animate){revealArticle(destination);return}
   selected=entry;
   const others=entries.filter(item=>item!==entry).reverse();
-  const duration=Math.max(440,260+Math.min(Math.max(others.length-1,0),6)*65);
-  // Measure the hovered title before removing its shadow or original text.
-  const headingAnimations=carryHeading(entry,duration);
-  if(headingAnimations.length)entry.classList.add('is-opening');
+  // Phase one: finish every other entry's exit before moving the selected heading.
   exits=others.map((item,i)=>item.animate([
    {opacity:1,translate:'0 0',filter:'blur(0px)'},
    {opacity:0,translate:'0 24px',filter:'blur(4px)'}
   ],{duration:260,delay:Math.min(i,6)*65,easing:'cubic-bezier(.7,0,.84,0)',fill:'forwards'}));
-  exits.push(...headingAnimations,entry.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}));
   Promise.allSettled(exits.map(animation=>animation.finished)).then(()=>{
-   if(pending===destination)revealArticle(destination);
+   if(pending!==destination)return;
+   // Phase two: measure the selected entry now that the list is visually clear.
+   const headingAnimations=carryHeading(entry,440);
+   if(headingAnimations.length)entry.classList.add('is-opening');
+   const moving=[...headingAnimations,entry.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'})];
+   exits.push(...moving);
+   return Promise.allSettled(moving.map(animation=>animation.finished)).then(()=>{
+    if(pending===destination)revealArticle(destination);
+   });
   });
  }));
  window.addEventListener('pagehide',()=>{pending=null});
