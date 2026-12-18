@@ -3,14 +3,27 @@ if(menu) menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-e
 const gallery=document.querySelector('.gallery');
 if(gallery){
  const tiles=Array.from(gallery.querySelectorAll('.work-tile'));
- // Same column ordering as the source design at each breakpoint.
- const mq=matchMedia('(max-width:809px)'), mid=matchMedia('(max-width:1199px)');
+ // Measure actual content heights; dense grid placement fills the shortest available column.
+ const rowUnit=2, gutter=16;
+ let layoutFrame=0;
  function layout(){
-  const columns=mq.matches?[[0,2,4,1,3,5]]:mid.matches?[[0,4,3],[2,1,5]]:[[0,1],[2,3],[4,5]];
-  if(tiles.length>6){for(let i=6;i<tiles.length;i++)columns[i%columns.length].push(i)}
-  gallery.replaceChildren(...columns.map(indices=>{const c=document.createElement('div');c.className='work-column';indices.forEach(i=>{if(tiles[i])c.append(tiles[i])});return c}));
+  layoutFrame=0;
+  tiles.forEach(tile=>{
+   const height=tile.getBoundingClientRect().height;
+   const span=Math.max(1,Math.ceil((height+gutter)/rowUnit));
+   const value='span '+span;
+   if(tile.style.gridRowEnd!==value)tile.style.gridRowEnd=value;
+  });
+  gallery.classList.add('masonry-ready');
  }
- layout();mq.addEventListener('change',layout);mid.addEventListener('change',layout);
+ function scheduleLayout(){if(!layoutFrame)layoutFrame=requestAnimationFrame(layout)}
+ layout();
+ if('ResizeObserver' in window){
+  const observer=new ResizeObserver(scheduleLayout);
+  tiles.forEach(tile=>observer.observe(tile));
+ }
+ tiles.forEach(tile=>tile.querySelector('img').addEventListener('load',scheduleLayout));
+ window.addEventListener('resize',scheduleLayout,{passive:true});
  const d=document.querySelector('.lightbox'), img=d.querySelector('img'), caption=d.querySelector('p');
  tiles.forEach(tile=>tile.addEventListener('click',()=>{img.src=tile.dataset.image;img.alt=tile.dataset.title;caption.textContent=tile.dataset.title+(tile.dataset.description?'\n'+tile.dataset.description:'');d.showModal()}));
  d.querySelector('.close-lightbox').addEventListener('click',()=>d.close());
