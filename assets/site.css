@@ -124,7 +124,7 @@ html.project-open{overflow:hidden}
 }
 .project-close img{display:block;width:29px;height:28px}
 .project-close:hover,.project-close:focus-visible{background:#EFEFEF}
-.project-scroll{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable both-edges;scrollbar-width:thin;scrollbar-color:#d1d1d1 transparent}
+.project-scroll{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable both-edges;scrollbar-width:none}
 .project-content{width:100%;padding:96px 32px 64px;margin:auto}
 .project-heading{max-width:480px;margin:0 auto 96px}
 .project-heading h1{font-family:"Self Modern",Georgia,serif;font-weight:500;font-size:26px;line-height:1.2;letter-spacing:-.025em;margin:0}
@@ -151,3 +151,5 @@ html.project-open{overflow:hidden}
 }
 
 .project-heading h1:focus{outline:none}
+
+.project-scroll::-webkit-scrollbar{display:none}
