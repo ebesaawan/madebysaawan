@@ -26,7 +26,7 @@ html{font-family:"Suisse Intl","Helvetica Neue",Arial,sans-serif;font-weight:400
 .essay-head{position:relative}
 .back{position:absolute;top:50%;left:-72px;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border-radius:8px;background:transparent}
 .back img{display:block;width:31px;height:28px}
-.back:hover,.back:focus-visible{background:#EFEFEF}
+.back:hover,.back:focus-visible{background:transparent}
 @media(max-width:809px){.back{position:static;transform:none;align-self:center;margin-bottom:56px}}
 
 /* Article images align with the wider cover image, not the reading column. */
@@ -123,7 +123,7 @@ html.project-open{overflow:hidden}
   width:48px;height:48px;padding:0;border:0;border-radius:8px;background:#fff;cursor:pointer
 }
 .project-close img{display:block;width:29px;height:28px}
-.project-close:hover,.project-close:focus-visible{background:#EFEFEF}
+.project-close:hover,.project-close:focus-visible{background:#fff}
 .project-scroll{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable both-edges;scrollbar-width:none}
 .project-content{width:100%;padding:96px 32px 64px;margin:auto}
 .project-heading{max-width:480px;margin:0 auto 96px}
@@ -171,4 +171,18 @@ html.project-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .project-dialog,.project-dialog.is-visible{transform:none;transition:none}
   .project-dialog::backdrop{transition:none}
+}
+
+
+/* Icon-only hover: gently compress, overshoot, then settle at the original size. */
+@keyframes control-icon-bounce{
+  0%,100%{transform:scale(1)}
+  32%{transform:scale(.82)}
+  68%{transform:scale(1.12)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .back:hover img,.project-close:hover img{
+    transform-origin:center;
+    animation:control-icon-bounce 400ms cubic-bezier(.35,0,.25,1) both
+  }
 }
