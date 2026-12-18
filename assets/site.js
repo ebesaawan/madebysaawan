@@ -207,13 +207,81 @@ if(menu){
 }
 const gallery=document.querySelector('.gallery');
 if(gallery){
- const tiles=Array.from(gallery.querySelectorAll('.work-tile'));
+ // Keep project and category actions as siblings, never nested interactive controls.
+ const tiles=Array.from(gallery.querySelectorAll('a.work-tile')).map(link=>{
+  const tile=document.createElement('div');
+  tile.className=link.className;
+  tile.dataset.project=link.dataset.project;
+  link.before(tile);
+  link.className='work-project-link';
+  tile.append(link);
+  const overlay=link.querySelector('.overlay');
+  const label=overlay?.querySelector('.work-category');
+  if(overlay)tile.append(overlay);
+  if(label){
+   const category=label.textContent.trim();
+   tile.dataset.category=category;
+   const button=document.createElement('button');
+   button.type='button';
+   button.className='work-category';
+   button.textContent=category;
+   button.setAttribute('aria-label','Filter work by '+category);
+   label.replaceWith(button);
+  }
+  return tile;
+ });
+ const projectLink=tile=>tile.querySelector('.work-project-link');
+ const categories=new Map(tiles.filter(tile=>tile.dataset.category).map(tile=>[tile.dataset.category.toLowerCase(),tile.dataset.category]));
+ const filterBar=document.createElement('div');
+ filterBar.className='work-filter';
+ filterBar.hidden=true;
+ const filterTitle=document.createElement('h1');
+ filterTitle.className='work-filter-title';
+ filterTitle.setAttribute('aria-live','polite');
+ const showAll=document.createElement('button');
+ showAll.type='button';
+ showAll.className='work-filter-clear';
+ showAll.textContent='Show all';
+ filterBar.append(filterTitle,showAll);
+ gallery.before(filterBar);
+ let category='';
+ function currentCategory(){
+  return categories.get((new URL(location.href).searchParams.get('category')||'').trim().toLowerCase())||'';
+ }
+ function categoryURL(url,value){
+  const next=new URL(url);
+  if(value)next.searchParams.set('category',value);
+  else next.searchParams.delete('category');
+  return next.href;
+ }
+ function applyCategory(){
+  category=currentCategory();
+  filterBar.hidden=!category;
+  filterTitle.textContent=category;
+  gallery.setAttribute('aria-label',category?'Selected work — '+category:'Selected work');
+  tiles.forEach(tile=>{
+   tile.hidden=!!category&&tile.dataset.category!==category;
+   const button=tile.querySelector('.work-category');
+   if(button)button.setAttribute('aria-pressed',String(!!category&&tile.dataset.category===category));
+  });
+  layout();
+ }
+ function chooseCategory(value){
+  if(value===category)return;
+  history.pushState(null,'',categoryURL(home,value));
+  gallery.classList.add('intro-finished');
+  applyCategory();
+  window.scrollTo(0,0);
+  if(value)showAll.focus({preventScroll:true});
+  else if(tiles.length)projectLink(tiles[0]).focus({preventScroll:true});
+ }
  // Measure actual content heights; dense grid placement fills the shortest available column.
  const rowUnit=2, gutter=16;
  let layoutFrame=0;
  function layout(){
   layoutFrame=0;
   tiles.forEach(tile=>{
+   if(tile.hidden)return;
    // Use the untransformed layout height, even while a tile is hovered.
    const height=parseFloat(getComputedStyle(tile).height)||tile.offsetHeight;
    const span=Math.max(1,Math.ceil((height+gutter)/rowUnit));
@@ -240,7 +308,7 @@ if(gallery){
  const scroll=d.querySelector('.project-scroll');
  const close=d.querySelector('.project-close');
  const home=new URL(gallery.dataset.home,base.href).href;
- const routes=new Map(tiles.map(tile=>[new URL(tile.href).pathname.replace(/\/$/,''),tile]));
+ const routes=new Map(tiles.map(tile=>[new URL(projectLink(tile).href).pathname.replace(/\/$/,''),tile]));
  let active=null, closing=false, exitTimer=0, entryFrame=0;
  const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
  const routeTile=()=>routes.get(location.pathname.replace(/\/index\.html$/,'/').replace(/\/$/,''))||null;
@@ -252,7 +320,7 @@ if(gallery){
   if(d.open)d.close();
   document.documentElement.classList.remove('project-open');
   document.title='Work | Made by Saawan';
-  if(active)active.focus({preventScroll:true});
+  if(active&&!active.hidden)projectLink(active).focus({preventScroll:true});
   active=null;
  }
  function syncProject(){
@@ -303,20 +371,26 @@ if(gallery){
    closing=true;
    history.back();
   }else{
-   history.replaceState(null,'',home);
+   history.replaceState(null,'',categoryURL(home,category));
    syncProject();
   }
  }
- tiles.forEach(tile=>tile.addEventListener('click',event=>{
-  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  event.preventDefault();
-  history.pushState({workOverlay:true},'',tile.href);
-  syncProject();
- }));
+ tiles.forEach(tile=>{
+  const link=projectLink(tile);
+  link.addEventListener('click',event=>{
+   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();
+   history.pushState({workOverlay:true},'',categoryURL(link.href,category));
+   syncProject();
+  });
+  tile.querySelector('.work-category')?.addEventListener('click',()=>chooseCategory(tile.dataset.category));
+ });
+ showAll.addEventListener('click',()=>chooseCategory(''));
  close.addEventListener('click',dismissProject);
  d.addEventListener('cancel',event=>{event.preventDefault();dismissProject()});
  d.addEventListener('click',event=>{if(event.target===d)dismissProject()});
- window.addEventListener('popstate',syncProject);
+ window.addEventListener('popstate',()=>{applyCategory();syncProject()});
+ applyCategory();
  syncProject();
 }
 
