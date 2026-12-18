@@ -113,7 +113,7 @@ a:hover{color:#f24a35;text-decoration:none}
 html.project-open{overflow:hidden}
 .project-dialog{
   width:min(1000px,calc(100% - 48px));height:calc(100vh - 48px);height:calc(100dvh - 48px);
-  max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:20px;
+  max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:16px;
   background:#fff;color:#111;overflow:hidden;
   box-shadow:0 12px 32px rgba(0,0,0,.085),0 3px 8px rgba(0,0,0,.025)
 }
