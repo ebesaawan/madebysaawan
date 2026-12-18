@@ -12,18 +12,39 @@ const menu = document.querySelector('.menu-toggle');
 if(menu){
  const nav=document.querySelector('#nav');
  const phone=matchMedia('(max-width:599px)');
+ const compact=matchMedia('(max-width:809px)');
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  const header=menu.closest('.site-header');
  const page=document.querySelector('main');
- function setMenu(open){
-  const fullScreen=open&&phone.matches;
+ let closeTimer=0;
+ function updatePageLock(locked){
+  document.documentElement.classList.toggle('phone-nav-open',locked);
+  if(page)page.inert=locked;
+ }
+ function setMenu(open,immediate=false){
+  const wasOpen=nav.classList.contains('open')||nav.classList.contains('menu-closing');
+  clearTimeout(closeTimer);
+  open=open&&compact.matches;
+  const closing=!open&&wasOpen&&!immediate&&compact.matches&&!reduced.matches;
   menu.setAttribute('aria-expanded',String(open));
   menu.setAttribute('aria-label',open?'Close menu':'Open menu');
   nav.classList.toggle('open',open);
-  document.documentElement.classList.toggle('phone-nav-open',fullScreen);
-  if(page)page.inert=fullScreen;
+  nav.classList.toggle('menu-closing',closing);
+  nav.inert=compact.matches&&!open;
+  // Keep the white overlay and scroll lock until the reverse stagger finishes.
+  updatePageLock((open||closing)&&phone.matches);
+  if(closing){
+   // 440ms reveal duration + two 65ms stagger steps (with a frame of slack).
+   closeTimer=setTimeout(()=>{
+    nav.classList.remove('menu-closing');
+    updatePageLock(false);
+   },590);
+  }
  }
  menu.addEventListener('click',()=>setMenu(menu.getAttribute('aria-expanded')!=='true'));
- phone.addEventListener('change',()=>setMenu(false));
+ phone.addEventListener('change',()=>setMenu(false,true));
+ compact.addEventListener('change',()=>setMenu(false,true));
+ reduced.addEventListener('change',()=>{if(nav.classList.contains('menu-closing'))setMenu(false,true)});
  header.addEventListener('click',event=>{
   if(phone.matches&&event.target.closest('a')&&menu.getAttribute('aria-expanded')==='true')setMenu(false);
  });
@@ -37,8 +58,8 @@ if(menu){
    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
   }
  });
- window.addEventListener('pageshow',event=>{if(event.persisted)setMenu(false)});
- setMenu(false);
+ window.addEventListener('pageshow',event=>{if(event.persisted)setMenu(false,true)});
+ setMenu(false,true);
 }
 const gallery=document.querySelector('.gallery');
 if(gallery){
