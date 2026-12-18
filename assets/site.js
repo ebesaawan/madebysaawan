@@ -8,6 +8,49 @@ document.querySelectorAll('.site-header nav a[href]').forEach(link=>{
   try{sessionStorage.setItem('madebysaawan-nav-target',link.href)}catch(e){}
  });
 });
+/* Open a Thought after the other entries have completed their staggered exit. */
+const thoughtsList=document.querySelector('.thoughts');
+if(thoughtsList){
+ const entries=Array.from(thoughtsList.querySelectorAll('a.thought[href]'));
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ let pending=null;
+ let exits=[];
+ function revealArticle(destination){
+  try{sessionStorage.setItem('madebysaawan-nav-target',destination)}catch(e){}
+  location.assign(destination);
+ }
+ entries.forEach(entry=>entry.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||
+     event.shiftKey||event.altKey||(entry.target&&entry.target!=='_self'))return;
+  if(new URL(entry.href).origin!==location.origin)return;
+  if(pending){event.preventDefault();return}
+  if(reduced.matches)return;
+  event.preventDefault();
+  const destination=entry.href;
+  pending=destination;
+  thoughtsList.classList.add('intro-finished');
+  // Leave the chosen entry visible; exit the others in reverse reading order.
+  const others=entries.filter(item=>item!==entry).reverse();
+  if(!others.length||!entry.animate){revealArticle(destination);return}
+  exits=others.map((item,i)=>item.animate([
+   {opacity:1,translate:'0 0',filter:'blur(0px)'},
+   {opacity:0,translate:'0 24px',filter:'blur(4px)'}
+  ],{duration:260,delay:Math.min(i,6)*65,easing:'cubic-bezier(.7,0,.84,0)',fill:'forwards'}));
+  Promise.allSettled(exits.map(animation=>animation.finished)).then(()=>{
+   if(pending===destination)revealArticle(destination);
+  });
+ }));
+ window.addEventListener('pagehide',()=>{
+  pending=null;
+ });
+ window.addEventListener('pageshow',event=>{
+  if(!event.persisted)return;
+  pending=null;
+  exits.forEach(animation=>animation.cancel());
+  exits=[];
+ });
+}
+
 /* Anticipation and exit on the article back arrow, at every breakpoint. */
 const articleBack=document.querySelector('.essay .back');
 if(articleBack){
