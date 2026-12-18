@@ -8,3 +8,14 @@
 @media(max-width:1199px){.gallery{margin-left:119px;margin-right:119px;grid-template-columns:repeat(2,minmax(0,1fr))}.essay{max-width:500px}.banner{max-height:324px}}
 @media(max-width:809px){.site-header{height:60px;align-items:center;justify-content:space-between;flex-direction:row;padding:0 24px;gap:12px}.logo{width:132px;height:auto}.menu-toggle{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px;border:none;background:transparent;cursor:pointer}.menu-toggle span{width:20px;height:1px;background:#111}.site-header nav{display:none;position:absolute;top:60px;left:0;right:0;z-index:10;background:white;padding:24px;flex-direction:column}.site-header nav.open{display:flex}.gallery{margin:0 24px 60px;grid-template-columns:minmax(0,1fr)}.thoughts{margin-top:42px;gap:28px}.thought h2{font-size:22px}.essay{margin-top:36px;gap:28px;max-width:500px}.essay h1{font-size:28px}.essay-nav{font-size:14px}.banner{max-height:300px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Local OpenType fonts supplied by the site owner. */
+@font-face{font-family:"Suisse Intl";src:url("fonts/suisse-intl-light.otf") format("opentype");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Suisse Intl";src:url("fonts/suisse-intl-regular.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Suisse Intl";src:url("fonts/suisse-intl-medium.otf") format("opentype");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Self Modern";src:url("fonts/self-modern-book.otf") format("opentype");font-weight:500;font-style:normal;font-display:swap}
+html{font-family:"Suisse Intl","Helvetica Neue",Arial,sans-serif;font-weight:400}
+.site-header nav [aria-current=page]{font-weight:500}
+.thought h2,.essay h1,.essay-body h2,.essay-body h3{font-family:"Self Modern",Georgia,"Times New Roman",serif;font-weight:500}
+.thought p,.essay-body{font-weight:300}
+.essay-body strong,.essay-body b{font-weight:500}
