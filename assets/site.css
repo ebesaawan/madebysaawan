@@ -228,7 +228,11 @@ html.project-open{overflow:hidden}
     animation:logo-write var(--pen-duration) linear var(--pen-delay) both
   }
   .logo-intro .logo-mask-complete{animation:logo-mask-finish 700ms steps(1,end) both}
-  .logo-intro .logo-name{animation:logo-name-enter 340ms cubic-bezier(.22,.72,.25,1) 460ms both}
+  /* Keep the entering word clipped, then allow it to rebound above its
+     original top edge without cutting off the letters. */
+  .logo-intro .logo-art{overflow:visible}
+  .logo-intro .logo-name-window{animation:logo-window-open 640ms steps(1,end) both}
+  .logo-intro .logo-name{animation:logo-name-enter 580ms linear 460ms both}
 }
 @keyframes logo-write{
   0%{opacity:0;stroke-dashoffset:var(--pen-length)}
@@ -236,9 +240,14 @@ html.project-open{overflow:hidden}
   100%{opacity:1;stroke-dashoffset:0}
 }
 @keyframes logo-mask-finish{from{opacity:0}to{opacity:1}}
+@keyframes logo-window-open{from{transform:translateY(0)}to{transform:translateY(-8px)}}
 @keyframes logo-name-enter{
-  0%{transform:translateY(-34px)}
-  62%{transform:translateY(2px)}
-  82%{transform:translateY(-.65px)}
+  0%{transform:translateY(-34px);animation-timing-function:cubic-bezier(.35,0,.8,.55)}
+  31%{transform:translateY(0);animation-timing-function:ease-out}
+  47%{transform:translateY(-7.5px);animation-timing-function:ease-in}
+  64%{transform:translateY(0);animation-timing-function:ease-out}
+  74%{transform:translateY(-3.5px);animation-timing-function:ease-in}
+  84%{transform:translateY(0);animation-timing-function:ease-out}
+  92%{transform:translateY(-1.3px);animation-timing-function:ease-in}
   100%{transform:translateY(0)}
 }
