@@ -53,9 +53,9 @@ content:
     subfolders: false
     view:
       primary: title
-      fields: [title, image, order]
+      fields: [title, image, category, order]
       sort: [order, title]
-      search: [title, description]
+      search: [title, category, description]
       default:
         sort: order
         order: asc
@@ -64,6 +64,12 @@ content:
         label: Artwork title
         type: string
         required: true
+      - name: category
+        label: Category
+        type: select
+        required: true
+        options:
+          values: [Illustration, Branding, Lettering, Calligraphy]
       - name: image
         label: Artwork
         type: image

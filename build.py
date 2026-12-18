@@ -54,7 +54,9 @@ def gallery(prefix):
         image=esc(asset_url(w["image"],prefix))
         alt=esc(w.get("alt") or w["title"])
         desc=esc(w.get("description") or "")
-        items.append(f'<button class="work-tile tile-{i+1}" type="button" data-title="{title}" data-image="{image}" data-description="{desc}"><img src="{image}" alt="{alt}" loading="lazy"><span class="overlay">{title}</span></button>')
+        category=esc(w.get("category") or "")
+        subtitle=f'<span class="work-category">{category}</span>' if category else ""
+        items.append(f'<button class="work-tile tile-{i+1}" type="button" data-title="{title}" data-image="{image}" data-description="{desc}"><img src="{image}" alt="{alt}" loading="lazy"><span class="overlay"><span class="work-title">{title}</span>{subtitle}</span></button>')
     return '<main class="gallery" aria-label="Selected work">'+''.join(items)+'''</main><dialog class="lightbox" aria-label="Artwork"><button class="close-lightbox" aria-label="Close artwork" type="button">&times;</button><img alt=""><p></p></dialog>'''
 put('index.html',shell('Work',gallery('./'),'./','work'))
 put('work/index.html',shell('Work',gallery('../'),'../','work'))
