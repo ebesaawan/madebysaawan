@@ -36,6 +36,7 @@ def article_body(value, prefix='../../'):
 def asset_version(name):
     return hashlib.sha256((ROOT / 'assets' / name).read_bytes()).hexdigest()[:12]
 CSS_VERSION, JS_VERSION = asset_version('site.css'), asset_version('site.js')
+FAVICON_VERSION = asset_version('favicon.svg')
 
 def esc(x): return escape(str(x),quote=True)
 def shell(title, body, prefix='', active=None, article=False):
@@ -48,7 +49,7 @@ def shell(title, body, prefix='', active=None, article=False):
 <span class="unavailable" aria-disabled="true">About</span>
 </nav></header>'''
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Made by Saawan</title><meta name="description" content="Art, illustration, design and thoughts by Saawan Ebe."><link rel="icon" type="image/png" sizes="32x32" href="{prefix}assets/favicon.png"><link rel="icon" type="image/svg+xml" sizes="any" href="{prefix}assets/favicon.svg"><link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_VERSION}"><script src="{prefix}assets/site.js?v={JS_VERSION}" defer></script></head><body>{nav}{body}</body></html>'''
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Made by Saawan</title><meta name="description" content="Art, illustration, design and thoughts by Saawan Ebe."><link rel="icon" type="image/png" sizes="32x32" href="{prefix}assets/favicon.png?v={FAVICON_VERSION}"><link rel="icon" type="image/svg+xml" sizes="any" href="{prefix}assets/favicon.svg?v={FAVICON_VERSION}"><link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_VERSION}"><script src="{prefix}assets/site.js?v={JS_VERSION}" defer></script></head><body>{nav}{body}</body></html>'''
 def put(path, content):
     p=DIST/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content)
 def gallery(prefix):
