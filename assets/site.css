@@ -256,6 +256,8 @@ html.project-open{overflow:hidden}
    menu first, then the artwork in a soft, staggered rise.
    Individual translate leaves the scroll-header and hover transforms intact.
    Backwards fill hides the elements only until their animation completes. */
+.page-intro{--intro-nav-delay:0ms;--intro-content-delay:290ms}
+.page-intro.logo-intro{--intro-nav-delay:1080ms;--intro-content-delay:1370ms}
 @keyframes intro-nav-reveal{
   from{opacity:0;translate:0 8px;filter:blur(3px);visibility:hidden}
   to{opacity:1;translate:none;filter:none;visibility:visible}
@@ -265,25 +267,25 @@ html.project-open{overflow:hidden}
   to{opacity:1;translate:none;filter:none;visibility:visible}
 }
 @media(prefers-reduced-motion:no-preference){
-  .logo-intro .site-header .menu-toggle{
-    animation:intro-nav-reveal 260ms cubic-bezier(.2,.75,.2,1) 1080ms backwards
+  .page-intro .site-header .menu-toggle{
+    animation:intro-nav-reveal 260ms cubic-bezier(.2,.75,.2,1) var(--intro-nav-delay) backwards
   }
-  .logo-intro .gallery .work-tile,.logo-intro .thoughts .thought,.logo-intro .essay{
+  .page-intro .gallery .work-tile,.page-intro .thoughts .thought,.page-intro .essay{
     --intro-stagger:0ms;
-    animation:intro-content-reveal 440ms cubic-bezier(.16,1,.3,1) calc(1370ms + var(--intro-stagger)) backwards
+    animation:intro-content-reveal 440ms cubic-bezier(.16,1,.3,1) calc(var(--intro-content-delay) + var(--intro-stagger)) backwards
   }
-  .logo-intro :is(.work-tile,.thought):nth-child(2){--intro-stagger:65ms}
-  .logo-intro :is(.work-tile,.thought):nth-child(3){--intro-stagger:130ms}
-  .logo-intro :is(.work-tile,.thought):nth-child(4){--intro-stagger:195ms}
-  .logo-intro :is(.work-tile,.thought):nth-child(5){--intro-stagger:260ms}
-  .logo-intro :is(.work-tile,.thought):nth-child(6){--intro-stagger:325ms}
-  .logo-intro :is(.work-tile,.thought):nth-child(n+7){--intro-stagger:390ms}
+  .page-intro :is(.work-tile,.thought):nth-child(2){--intro-stagger:65ms}
+  .page-intro :is(.work-tile,.thought):nth-child(3){--intro-stagger:130ms}
+  .page-intro :is(.work-tile,.thought):nth-child(4){--intro-stagger:195ms}
+  .page-intro :is(.work-tile,.thought):nth-child(5){--intro-stagger:260ms}
+  .page-intro :is(.work-tile,.thought):nth-child(6){--intro-stagger:325ms}
+  .page-intro :is(.work-tile,.thought):nth-child(n+7){--intro-stagger:390ms}
   /* Once a project opens, keep the gallery settled for the rest of this document.
      Do not tie the entrance animation to the temporary modal-open state. */
-  .logo-intro .gallery.intro-finished .work-tile{animation:none}
+  .page-intro .gallery.intro-finished .work-tile{animation:none}
 }
 @media(min-width:810px) and (prefers-reduced-motion:no-preference){
-  .logo-intro .site-header nav{
-    animation:intro-nav-reveal 260ms cubic-bezier(.2,.75,.2,1) 1080ms backwards
+  .page-intro .site-header nav{
+    animation:intro-nav-reveal 260ms cubic-bezier(.2,.75,.2,1) var(--intro-nav-delay) backwards
   }
 }

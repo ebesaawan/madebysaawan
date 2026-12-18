@@ -38,8 +38,9 @@ def asset_version(name):
 CSS_VERSION, JS_VERSION = asset_version('site.css'), asset_version('site.js')
 FAVICON_VERSION = asset_version('favicon.svg')
 LOGO_MARKUP = (ROOT / 'assets' / 'logo-intro.svg').read_text()
-# Replay on a fresh tab or explicit reload, not during ordinary site navigation.
-LOGO_BOOT = '''<script>(function(){try{var nav=performance.getEntriesByType('navigation')[0];var key='madebysaawan-logo-seen';var first=!sessionStorage.getItem(key)||(nav&&nav.type==='reload');sessionStorage.setItem(key,'1');if(first&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('logo-intro');}catch(e){/* Static logo remains available. */}})();</script>'''
+# A menu-link navigation reveals the destination without replaying the logo.
+# Fresh tabs and explicit reloads retain the full entrance sequence.
+LOGO_BOOT = '''<script>(function(){try{var nav=performance.getEntriesByType('navigation')[0];var key='madebysaawan-logo-seen';var navKey='madebysaawan-nav-target';var menuNavigation=sessionStorage.getItem(navKey)===location.href;sessionStorage.removeItem(navKey);var first=!sessionStorage.getItem(key)||(nav&&nav.type==='reload');sessionStorage.setItem(key,'1');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(menuNavigation){document.documentElement.classList.add('page-intro');}else if(first){document.documentElement.classList.add('logo-intro','page-intro');}}catch(e){/* Static content remains available. */}})();</script>'''
 
 def esc(x): return escape(str(x),quote=True)
 def shell(title, body, prefix='', active=None, article=False):

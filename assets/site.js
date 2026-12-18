@@ -1,3 +1,13 @@
+/* Mark same-tab menu navigation before the destination document loads.
+   The logo stays static while the menu and destination content reveal. */
+document.querySelectorAll('.site-header nav a[href]').forEach(link=>{
+ link.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||
+     event.shiftKey||event.altKey||(link.target&&link.target!=='_self'))return;
+  if(new URL(link.href).origin!==location.origin)return;
+  try{sessionStorage.setItem('madebysaawan-nav-target',link.href)}catch(e){}
+ });
+});
 const menu = document.querySelector('.menu-toggle');
 if(menu){
  const nav=document.querySelector('#nav');
