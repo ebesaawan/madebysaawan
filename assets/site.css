@@ -285,7 +285,10 @@ html.project-open{overflow:hidden}
   .page-intro .gallery.intro-finished .work-tile{animation:none}
 }
 @media(min-width:810px) and (prefers-reduced-motion:no-preference){
-  .page-intro .site-header nav{
+  /* Desktop menu stays visible on intra-site navigation. The initial
+     load still reveals it after the animated logo. */
+  .page-intro:not(.logo-intro){--intro-content-delay:0ms}
+  .page-intro.logo-intro .site-header nav{
     animation:intro-nav-reveal 260ms cubic-bezier(.2,.75,.2,1) var(--intro-nav-delay) backwards
   }
 }
