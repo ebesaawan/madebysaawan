@@ -40,7 +40,7 @@ CSS_VERSION, JS_VERSION = asset_version('site.css'), asset_version('site.js')
 def esc(x): return escape(str(x),quote=True)
 def shell(title, body, prefix='', active=None, article=False):
     nav = f'''<header class="site-header">
-<a class="logo" href="{prefix}" aria-label="Made by Saawan"><img src="{prefix}assets/logo.svg" alt=""><span class="phone-logo" aria-hidden="true"><img class="phone-logo-script" src="{prefix}assets/phone-logo-script.svg" alt=""><img class="phone-logo-signature" src="{prefix}assets/phone-logo-signature.svg" alt=""></span></a>
+<a class="logo" href="{prefix}"><img src="{prefix}assets/logo.svg" alt="Made by Saawan"></a>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Toggle menu"><span></span><span></span></button>
 <nav id="nav" aria-label="Main navigation">
 <a href="{prefix}" {'aria-current="page"' if active=='work' else ''}>Work</a>
