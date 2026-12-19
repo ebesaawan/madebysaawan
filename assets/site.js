@@ -342,8 +342,8 @@ if(gallery){
  function slotsFor(selected){
   const available=tiles.filter(tile=>!tile.hidden);
   const i=available.indexOf(selected);
-  const prev=available.length>2?available[(i-1+available.length)%available.length]:null;
-  const next=available.length>1?available[(i+1)%available.length]:null;
+  const prev=i>0?available[i-1]:null;
+  const next=i>=0&&i<available.length-1?available[i+1]:null;
   return new Map(tiles.map(tile=>[tile,tile===selected?'active':tile===prev?'prev':tile===next?'next':'off']));
  }
  function applySlots(slots){
@@ -365,7 +365,6 @@ if(gallery){
   slideMotion=null;
   clearTimeout(motion.timer);
   gallery.classList.add('track-preparing');
-  motion.ghosts.forEach(ghost=>ghost.remove());
   applySlots(slotsFor(selectedTile));
   gallery.classList.remove('track-moving');
   void gallery.offsetWidth;
@@ -385,8 +384,6 @@ if(gallery){
   if(!tile||tile.hidden||tile===selectedTile||categoryMotion||slideMotion)return;
   gallery.classList.add('intro-finished');
   if(!direction)direction=tile.dataset.slot==='prev'?-1:1;
-  const available=tiles.filter(t=>!t.hidden);
-  if(available.length===2)direction=1;
   const oldSlots=slotsFor(selectedTile),newSlots=slotsFor(tile);
   selectedTile=tile;
   if(reduceMotion.matches){
@@ -396,7 +393,7 @@ if(gallery){
   }
   const entering=direction>0?'far-next':'far-prev';
   const leaving=direction>0?'far-prev':'far-next';
-  const motion={ghosts:[],focus,timer:0};
+  const motion={focus,timer:0};
   slideMotion=motion;
   gallery.classList.add('track-preparing','track-moving');
   const departing=[];
@@ -406,19 +403,6 @@ if(gallery){
     t.dataset.slot=entering;
    }else if(old!=='off'&&next==='off'){
     departing.push(t);
-   }else if((direction>0&&next==='next'&&(old==='prev'||old==='active'))||
-            (direction<0&&next==='prev'&&(old==='next'||old==='active'))){
-    // With only two/three cards, wrapping can reuse the departing card.
-    // A temporary noninteractive copy exits one edge while the original
-    // enters from the other, rather than crossing behind the center.
-    const ghost=t.cloneNode(true);
-    ghost.inert=true;
-    ghost.setAttribute('aria-hidden','true');
-    ghost.classList.add('track-ghost');
-    gallery.append(ghost);
-    motion.ghosts.push(ghost);
-    departing.push(ghost);
-    t.dataset.slot=entering;
    }
   });
   void gallery.offsetWidth;
@@ -431,7 +415,9 @@ if(gallery){
  function stepSlide(delta,focus=false){
   const list=tiles.filter(tile=>!tile.hidden);
   if(list.length<2||slideMotion)return;
-  selectSlide(list[(list.indexOf(selectedTile)+delta+list.length)%list.length],focus,delta);
+  const index=list.indexOf(selectedTile)+delta;
+  if(index<0||index>=list.length)return;
+  selectSlide(list[index],focus,delta);
  }
  gallery.addEventListener('keydown',event=>{
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
