@@ -20,7 +20,20 @@ def load_collection(name):
             raise ValueError(f'Invalid URL slug: {p.name}')
         items.append(item)
     return items
-work = sorted(load_collection('work'), key=lambda e: (float(e['order']) if e.get('order') is not None else 100, e['title']))
+def gallery_order(items):
+    """Use the saved drag-and-drop order; unlisted projects appear first."""
+    order_file = ROOT / 'content' / 'gallery-order.json'
+    paths = json.loads(order_file.read_text()).get('artworks', []) if order_file.exists() else []
+    by_path = {f"content/work/{item['slug']}.json": item for item in items}
+    ordered = []
+    for path in paths:
+        # Ignore stale references and duplicates without hiding any artwork.
+        if isinstance(path, str) and path in by_path:
+            ordered.append(by_path.pop(path))
+    unlisted = sorted(by_path.values(), key=lambda e: (e['title'].casefold(), e['slug']))
+    return unlisted + ordered
+
+work = gallery_order(load_collection('work'))
 essays = sorted(load_collection('thoughts'), key=lambda e: (date.fromisoformat(e['date']), e['slug']), reverse=True)
 def date_label(value):
     d = date.fromisoformat(value)

@@ -53,11 +53,11 @@ content:
     subfolders: false
     view:
       primary: title
-      fields: [title, image, category, order]
-      sort: [order, title]
+      fields: [title, image, category]
+      sort: [title]
       search: [title, category, description]
       default:
-        sort: order
+        sort: title
         order: asc
     fields:
       - name: title
@@ -91,8 +91,19 @@ content:
         type: rich-text
         options:
           format: html
-      - name: order
-        label: Display order
-        type: number
-        default: 100
-        required: true
+  - name: gallery-order
+    label: Gallery Order
+    type: file
+    path: content/gallery-order.json
+    format: json
+    fields:
+      - name: artworks
+        label: Artwork order
+        description: Drag entries into the order you want on the site. Add new artwork here to set its position; artwork not in this list appears first automatically. Removing an item from this list does not delete the artwork.
+        type: reference
+        list: true
+        options:
+          collection: work
+          value: '{path}'
+          label: '{primary}'
+          search: title

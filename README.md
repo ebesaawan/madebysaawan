@@ -8,7 +8,7 @@ Independent static portfolio hosted on GitHub Pages, with Pages CMS for content 
 2. Choose **Thoughts** or **Work**, edit an entry or create a new one, and save.
 3. GitHub Actions regenerates and deploys the site. Check the repository Actions tab for progress.
 
-Thoughts entries live in `content/thoughts/*.json` and Work entries in `content/work/*.json`. Each entry's filename is its URL slug. The article cover is optional, and article bodies use HTML via the rich-text editor. Work display order is numeric. The original content files outside these collection folders are retained as a migration backup; the build no longer reads them. Do not edit those backup files.
+Thoughts entries live in `content/thoughts/*.json` and Work entries in `content/work/*.json`. Each entry's filename is its URL slug. The article cover is optional, and article bodies use HTML via the rich-text editor. Choose **Gallery Order** to reorder the artwork by dragging the referenced projects and saving. New or unlisted projects appear first (alphabetically among themselves); add them to Gallery Order to choose their exact position. Removing a reference does not delete a project. Deleted or renamed project references are ignored by the build. The original content files outside these collection folders are retained as a migration backup; the build no longer reads them. Do not edit those backup files.
 
 ## Development
 
