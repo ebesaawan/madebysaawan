@@ -1,3 +1,20 @@
+/* Release the actual SVG clipping path at the first landing. This also
+   handles browsers that do not update an animated SVG clip-path reliably. */
+if(document.documentElement.classList.contains('logo-intro')){
+ const gate=document.querySelector('.logo-name-reveal');
+ if(gate){
+  const release=()=>{
+   gate.removeAttribute('clip-path');
+   gate.style.clipPath='none';
+  };
+  gate.addEventListener('animationend',event=>{
+   if(event.target===gate&&event.animationName==='logo-window-open')release();
+  });
+  const opening=gate.getAnimations?.().find(animation=>animation.animationName==='logo-window-open');
+  if(opening)opening.finished.then(release,()=>{});
+ }
+}
+
 /* Mark same-tab menu navigation before the destination document loads.
    The logo stays static while the menu and destination content reveal. */
 document.querySelectorAll('.site-header nav a[href]').forEach(link=>{
