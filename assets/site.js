@@ -577,8 +577,10 @@ if(gallery){
     // Keep the expanded layout within its reserved page space when the
     // reader stops after a short scroll, instead of covering the article.
     const expandedOffset=clamp(window.scrollY,0,distance/2);
-    const logoY=document.body.classList.contains('work-page')?Math.min(154.62,Math.max(36,window.innerHeight*.1543)):120;
-    const navY=document.body.classList.contains('work-page')?Math.min(300,Math.max(85,window.innerHeight*.2994)):256;
+    const workPage=document.body.classList.contains('work-page');
+    const headerHeight=header.offsetHeight;
+    const logoY=workPage?Math.max(12,headerHeight*.35-logoHeight*.35):120;
+    const navY=workPage?Math.min(headerHeight-35,Math.max(75,headerHeight*.78-navHeight*.25)):256;
     header.style.setProperty('--logo-x',mix((w-logoWidth)/2,margin,p)+'px');
     header.style.setProperty('--logo-y',mix(logoY-expandedOffset,(60-logoHeight*compactScale)/2,p)+'px');
     header.style.setProperty('--logo-scale',String(scale));
