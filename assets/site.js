@@ -28,7 +28,8 @@ if(thoughtsList){
   const probe=document.createElement('main');
   probe.className='essay thought-heading-probe';
   probe.setAttribute('aria-hidden','true');
-  probe.style.top=header.offsetHeight+'px';
+  // The Thoughts listing and article can have different desktop header heights.
+  probe.style.top=(matchMedia('(min-width:700px)').matches?320:header.offsetHeight)+'px';
   const heading=document.createElement('div');
   heading.className='essay-head';
   const back=document.createElement('span');
@@ -482,7 +483,13 @@ if(gallery){
  const close=d.querySelector('.project-close');
  const home=new URL(gallery.dataset.home,base.href).href;
  const routes=new Map(tiles.map(tile=>[new URL(projectLink(tile).href).pathname.replace(/\/$/,''),tile]));
- let active=null, closing=false, exitTimer=0, entryFrame=0;
+ let active=null, closing=false, exitTimer=0, entryFrame=0, closeTapAnimation=null;
+ function stopCloseTap(){
+  if(!closeTapAnimation)return;
+  const animation=closeTapAnimation;
+  closeTapAnimation=null;
+  animation.cancel();
+ }
  const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
  const routeTile=()=>routes.get(location.pathname.replace(/\/index\.html$/,'/').replace(/\/$/,''))||null;
  function finishClose(){
@@ -497,6 +504,7 @@ if(gallery){
   active=null;
  }
  function syncProject(){
+  stopCloseTap();
   clearTimeout(exitTimer);
   cancelAnimationFrame(entryFrame);
   exitTimer=entryFrame=0;
@@ -558,6 +566,7 @@ if(gallery){
  });
  function dismissProject(){
   if(closing||!d.open)return;
+  stopCloseTap();
   // A click from the gallery added a history entry. Back restores that entry;
   // a shared or directly visited link instead returns to the work listing.
   if(history.state?.workOverlay===true){
@@ -582,12 +591,30 @@ if(gallery){
   categoryButtons(tile).forEach(button=>button.addEventListener('click',()=>chooseCategory(button.dataset.category)));
  });
  showAll.addEventListener('click',()=>chooseCategory(''));
- close.addEventListener('click',dismissProject);
+ close.addEventListener('click',event=>{
+  if(closing||!d.open||closeTapAnimation)return;
+  const touch=event.pointerType==='touch'||matchMedia('(hover:none), (pointer:coarse), (max-width:699px)').matches;
+  const icon=close.querySelector('img');
+  if(!touch||reduceMotion.matches||!icon?.animate){dismissProject();return}
+  // Match the existing desktop icon bounce on touch, then dismiss the modal.
+  const bounce=icon.animate([
+   {transform:'scale(1)',offset:0,easing:'cubic-bezier(.35,0,.25,1)'},
+   {transform:'scale(.82)',offset:.32,easing:'cubic-bezier(.35,0,.25,1)'},
+   {transform:'scale(1.12)',offset:.68,easing:'cubic-bezier(.35,0,.25,1)'},
+   {transform:'scale(1)',offset:1}
+  ],{duration:400,fill:'both'});
+  closeTapAnimation=bounce;
+  bounce.finished.then(()=>{
+   if(closeTapAnimation!==bounce)return;
+   stopCloseTap();
+   dismissProject();
+  },()=>{});
+ });
  d.addEventListener('cancel',event=>{event.preventDefault();dismissProject()});
  d.addEventListener('click',event=>{if(event.target===d)dismissProject()});
  window.addEventListener('popstate',()=>{stopCategoryMotion();applyCategory();syncProject()});
  window.addEventListener('pagehide',stopCategoryMotion);
- reduceMotion.addEventListener('change',()=>{if(reduceMotion.matches){stopCategoryMotion();finishSlide(true)}});
+ reduceMotion.addEventListener('change',()=>{if(reduceMotion.matches){stopCategoryMotion();finishSlide(true);if(closeTapAnimation)dismissProject()}});
  applyCategory();
  syncProject();
 }
@@ -663,11 +690,11 @@ if(gallery){
     // Keep the expanded layout within its reserved page space when the
     // reader stops after a short scroll, instead of covering the article.
     const expandedOffset=clamp(window.scrollY,0,distance/2);
-    const workPage=document.body.classList.contains('work-page');
-    // On Work, the image starts at the header's bottom edge. Give the menu
+    const listingPage=document.body.classList.contains('work-page')||!!document.querySelector('main.thoughts');
+    // On Work and Thoughts, content starts at the header's bottom edge. Give the menu
     // exactly 40px below its line box and center the logo above the menu.
-    const navY=workPage?header.offsetHeight-40-navHeight:256;
-    const logoY=workPage?(navY-logoHeight)/2+10:120;
+    const navY=listingPage?header.offsetHeight-40-navHeight:256;
+    const logoY=listingPage?(navY-logoHeight)/2+10:120;
     header.style.setProperty('--logo-x',mix((w-logoWidth)/2,margin,p)+'px');
     header.style.setProperty('--logo-y',mix(logoY-expandedOffset,(60-logoHeight*compactScale)/2,p)+'px');
     header.style.setProperty('--logo-scale',String(scale));
