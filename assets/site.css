@@ -395,7 +395,7 @@ html.phone-nav-open .work-filter{visibility:hidden}
 @media(max-width:599px){.site-header nav{font-size:28px;gap:0}}
 /* Work homepage: one viewport with a centered card and adjacent artwork. */
 html:has(body.work-page .carousel-ready){overflow:hidden}
-body.work-page{--work-header-height:clamp(120px,28dvh,300px);--work-content-height:calc(100dvh - var(--work-header-height));}
+body.work-page{--work-header-height:clamp(120px,37.025dvh,371px);--work-content-height:calc(100dvh - var(--work-header-height));}
 body.work-page:has(.carousel-ready){height:100dvh;overflow:hidden}
 @media(min-width:700px){
   body.work-page .site-header.scroll-header{height:var(--work-header-height)}
@@ -405,10 +405,11 @@ body.work-page:has(.carousel-ready){height:100dvh;overflow:hidden}
 @media(max-width:599px){body.work-page{--work-header-height:81px}}
 .gallery.carousel-ready{
   --caption-room:140px;
-  --hero-h:max(56px,min(calc(var(--work-content-height) - var(--caption-room)),calc(82vw * .59097)));
-  --hero-w:82vw;
+  /* Figma card ratio, with about 58% of each neighbor visible. */
+  --hero-w:calc((100vw - 2 * var(--side-gap)) / 1.55);
+  --hero-h:max(56px,min(calc(var(--work-content-height) - var(--caption-room)),calc(var(--hero-w) * .59097)));
   --side-h:calc(var(--hero-h) * .7962963);
-  --side-w:max(var(--side-h),13vw);
+  --side-w:calc(var(--hero-w) * .4705882);
   --side-gap:24px;
   --stage-top:0px;
   position:relative;display:block;isolation:isolate;margin:0;width:100%;height:var(--work-content-height);overflow:hidden;touch-action:pan-y;
