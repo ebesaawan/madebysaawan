@@ -103,10 +103,8 @@ def gallery(prefix):
         body=article_body(w.get('body') or '',prefix).strip()
         if not body or re.fullmatch(r'(?:<p>\s*(?:<br\s*/?>)?\s*</p>\s*)+',body,re.I):
             body=f'<img src="{image}" alt="{alt}">'
-        intro=f'<p class="project-intro">{desc}</p>' if desc else ''
-        category_text=' · '.join(esc(c) for c in categories)
-        category_label=f'<p class="project-category">{category_text}</p>' if category_text else ''
-        projects.append(f'<template id="project-{slug}"><header class="project-heading"><h1 id="project-title" tabindex="-1">{title}</h1>{category_label}</header><div class="project-body">{intro}{body}</div></template>')
+        # Thumbnail copy belongs to the carousel only; project text is authored independently in the rich body.
+        projects.append(f'<template id="project-{slug}"><header class="project-heading"><h1 id="project-title" tabindex="-1">{title}</h1></header><div class="project-body">{body}</div></template>')
     return f'<main class="gallery" aria-label="Selected work" data-home="{prefix}">'+''.join(items)+'</main>'+''.join(projects)+f'<dialog class="project-dialog" aria-labelledby="project-title"><button class="project-close" type="button" aria-label="Close project"><img src="{prefix}assets/close_icon.svg" width="29" height="28" alt=""></button><div class="project-scroll" tabindex="0"><div class="project-content"></div></div></dialog>'
 put('index.html',shell('Work',gallery('./'),'./','work'))
 put('work/index.html',shell('Work',gallery('../'),'../','work'))

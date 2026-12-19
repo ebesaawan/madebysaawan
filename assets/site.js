@@ -449,6 +449,25 @@ if(gallery){
    const template=document.getElementById('project-'+tile.dataset.project);
    if(!template)return;
    content.replaceChildren(template.content.cloneNode(true));
+   // Square artworks use the Figma landscape frame without cropping the artwork.
+   // Other proportions remain natural, including portrait and case-study images.
+   content.querySelectorAll('.project-body img').forEach(img=>{
+    function frameArtwork(){
+     if(!img.naturalHeight||Math.abs(img.naturalWidth/img.naturalHeight-1)>.04)return;
+     try{
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(img,0,0,1,1,0,0,1,1);
+      const [r,g,b,a]=ctx.getImageData(0,0,1,1).data;
+      if(a>240){
+       img.style.setProperty('--project-art-bg','rgb('+r+','+g+','+b+')');
+       img.classList.add('project-square-art');
+      }
+     }catch(e){}
+    }
+    if(img.complete&&img.naturalWidth)frameArtwork();
+    else img.addEventListener('load',frameArtwork,{once:true});
+   });
    active=tile;
    document.title=content.querySelector('h1').textContent+' | Made by Saawan';
   }

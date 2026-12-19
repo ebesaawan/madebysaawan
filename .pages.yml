@@ -84,10 +84,12 @@ content:
         label: Image alt text
         type: string
       - name: description
-        label: Intro (optional)
+        label: Thumbnail description (optional)
+        description: Shown below the carousel thumbnail only. Write separate text inside Project content if desired.
         type: text
       - name: body
-        label: Project content (optional, replaces default artwork)
+        label: Project content (optional)
+        description: Add text and images in any order. Leave blank to show only the default artwork; include the default artwork here if you want it alongside other content.
         type: rich-text
         options:
           format: html
