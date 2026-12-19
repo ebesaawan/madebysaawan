@@ -91,10 +91,8 @@ listing=[]
 for e in essays:
     listing.append(f'''<a class="thought" href="{esc(e['slug'])}/"><time>{esc(date_label(e['date']))}</time><h2>{esc(e['title'])}</h2><p>{esc(e['blurb'])}</p></a>''')
 put('thoughts/index.html',shell('Thoughts','<main class="thoughts" aria-label="Thoughts">'+''.join(listing)+'</main>','../','thoughts'))
-for i,e in enumerate(essays):
+for e in essays:
     body=article_body(e.get('body',''))
     banner=f'<img class="banner" src="{esc(asset_url(e.get("image"),"../../"))}" alt="{esc(e.get("alt") or "")}">' if e.get("image") else '' 
-    prev= f'<a href="../{esc(essays[i-1]["slug"])}/">‹ {esc(essays[i-1]["title"])}</a>' if i>0 else '<span></span>'
-    next= f'<a href="../{esc(essays[i+1]["slug"])}/">{esc(essays[i+1]["title"])} ›</a>' if i+1<len(essays) else '<span></span>'
-    article=f'''<main class="essay"><div class="essay-head"><a class="back" href="../" aria-label="Back to Thoughts"><img src="../../assets/back.svg" width="31" height="28" alt=""></a><time>{esc(date_label(e['date']))}</time><h1>{esc(e['title'])}</h1></div>{banner}<div class="essay-body">{body}</div><nav class="essay-nav" aria-label="Other essays">{prev}{next}</nav></main>'''
+    article=f'''<main class="essay"><div class="essay-head"><a class="back" href="../" aria-label="Back to Thoughts"><img src="../../assets/back.svg" width="31" height="28" alt=""></a><time>{esc(date_label(e['date']))}</time><h1>{esc(e['title'])}</h1></div>{banner}<div class="essay-body">{body}</div></main>'''
     put(f'thoughts/{e["slug"]}/index.html',shell(e['title'],article,'../../','thoughts',article=True))
