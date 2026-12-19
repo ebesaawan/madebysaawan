@@ -477,3 +477,31 @@ body.work-page .work-filter{position:absolute;z-index:3;top:calc(var(--work-head
   .project-dialog{width:80vw}
 }
 @media(max-width:699px){.project-heading{padding-right:40px}}
+
+/* Phone landscape: a compact header and a height-driven artwork track.
+   A short, touch-first landscape viewport is not the desktop/iPad layout. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1199px) and (pointer:coarse){
+  body.work-page .gallery.carousel-ready{
+    --caption-room:100px;
+    --side-gap:16px;
+    --stage-top:10px;
+    --hero-h:max(40px,min(calc(var(--work-content-height) - var(--stage-top) - var(--caption-room)),calc((100vw - 2 * var(--side-gap)) / 1.55 * .59097)));
+    --hero-w:calc(var(--hero-h) / .59097);
+    --side-w:calc(var(--side-h) / .59097);
+  }
+  body.work-page .gallery.carousel-ready .overlay{
+    margin-top:10px;font-size:14px;gap:4px;
+  }
+  body.work-page .gallery.carousel-ready .work-description{-webkit-line-clamp:2}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:700px) and (max-width:1199px) and (pointer:coarse){
+  body.work-page{--work-header-height:60px}
+  body.work-page .site-header.scroll-header .logo{
+    position:absolute;left:max(24px,env(safe-area-inset-left));top:50%;
+    width:152px;height:28.12px;transform:translateY(-50%);
+  }
+  body.work-page .site-header.scroll-header nav{
+    position:absolute;left:auto;right:max(24px,env(safe-area-inset-right));top:50%;
+    transform:translateY(-50%);
+  }
+}
