@@ -10,7 +10,8 @@
 .thoughts{width:calc(100% - 48px);max-width:700px;margin:0 auto 80px;display:flex;flex-direction:column;gap:32px}.thought{display:flex;flex-direction:column;gap:4px;padding:5px 0}.thought:hover h2{color:#f24a35;text-decoration:none}time{font-size:12px;color:#777;line-height:1.3}.thought h2,.essay h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.025em;margin:0}.thought h2{font-size:24px;line-height:1.3}.thought p{font-size:16px;line-height:1.4;letter-spacing:-.02em;margin:0}
 .essay{max-width:720px;width:calc(100% - 48px);margin:0 auto 70px;display:flex;flex-direction:column;align-items:center;gap:52px}.essay-head{width:100%;display:flex;flex-direction:column;gap:4px}.essay h1{font-size:32px;line-height:1.18}.banner{display:block;width:100%;max-height:419px;object-fit:cover;border-radius:16px}.essay-body,.essay-nav{width:100%;max-width:600px}.essay-body{font-size:16px;line-height:1.6;letter-spacing:-.02em;overflow-wrap:break-word}.essay-body p{margin:0 0 32px}.essay-body h2,.essay-body h3{font-family:Georgia,serif;font-weight:400}.essay-body a{text-decoration:none}.essay-nav{display:flex;justify-content:space-between;gap:24px;font-size:15px}.essay-nav a:hover{color:#f24a35;text-decoration:none}.lightbox{max-width:90vw;max-height:90vh;border:0;background:#fff;padding:24px;text-align:center;overflow:auto}.lightbox::backdrop{background:#000c}.lightbox img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margin:auto}.lightbox p{margin:16px 0 0}.close-lightbox{position:absolute;right:10px;top:6px;border:0;background:white;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:26px;line-height:1}
 @media(max-width:1199px){.gallery{margin-left:24px;margin-right:24px;grid-template-columns:repeat(3,minmax(0,1fr))}.essay{max-width:500px}.banner{max-height:324px}}
-@media(max-width:809px){.site-header{height:60px;align-items:center;justify-content:space-between;flex-direction:row;padding:0 24px;gap:12px}.logo{width:152px;height:auto}.menu-toggle{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px;border:none;background:transparent;cursor:pointer}.menu-toggle span{width:20px;height:1px;background:#111}.site-header nav{display:none;position:absolute;top:60px;left:0;right:0;z-index:10;background:white;padding:24px;flex-direction:column}.site-header nav.open{display:flex}.gallery{margin:0 16px 60px;grid-template-columns:repeat(2,minmax(0,1fr))}.work-tile .overlay{font-size:18px;padding:16px}.thoughts{margin-top:42px;gap:28px}.thought h2{font-size:22px}.essay{margin-top:36px;gap:28px;max-width:500px}.essay h1{font-size:28px}.essay-nav{font-size:14px}.banner{max-height:300px}}
+@media(max-width:699px){.site-header{height:60px;align-items:center;justify-content:space-between;flex-direction:row;padding:0 24px;gap:12px}.logo{width:152px;height:auto}.menu-toggle{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px;border:none;background:transparent;cursor:pointer}.menu-toggle span{width:20px;height:1px;background:#111}.site-header nav{display:none;position:absolute;top:60px;left:0;right:0;z-index:10;background:white;padding:24px;flex-direction:column}.site-header nav.open{display:flex}}
+@media(max-width:809px){.gallery{margin:0 16px 60px;grid-template-columns:repeat(2,minmax(0,1fr))}.work-tile .overlay{font-size:18px;padding:16px}.thoughts{margin-top:42px;gap:28px}.thought h2{font-size:22px}.essay{margin-top:36px;gap:28px;max-width:500px}.essay h1{font-size:28px}.essay-nav{font-size:14px}.banner{max-height:300px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
 /* Local OpenType fonts supplied by the site owner. */
@@ -39,7 +40,7 @@ html{font-family:"Suisse Intl","Helvetica Neue",Arial,sans-serif;font-weight:400
 .lightbox p{white-space:pre-line}
 
 /* Mobile navigation icons, supplied by the designer. */
-@media(max-width:809px){
+@media(max-width:699px){
   .menu-toggle{width:48px;height:48px;padding:0;align-items:center;justify-content:center;flex-shrink:0;gap:0}
   .menu-toggle span{display:none}
   .menu-toggle::before{content:"";display:block;width:24px;height:19.5px;background:url("hamburger_icon.svg") center/contain no-repeat}
@@ -50,7 +51,7 @@ html{font-family:"Suisse Intl","Helvetica Neue",Arial,sans-serif;font-weight:400
 a:hover{color:#f24a35;text-decoration:none}
 
 /* Desktop navigation: fixed elements animate independently of the page flow. */
-@media(min-width:810px){
+@media(min-width:700px){
   .site-header.scroll-header{display:block;padding:0;height:320px;z-index:40}
   .site-header.scroll-header::before{
     content:"";position:fixed;top:0;left:0;right:0;height:60px;
@@ -71,11 +72,11 @@ a:hover{color:#f24a35;text-decoration:none}
 
 /* Compact navigation hides on an upward swipe and returns on a downward swipe.
    Sticky positioning preserves the header's space without reflowing the page. */
-@media(max-width:809px){
+@media(max-width:699px){
   .site-header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transform:translateY(0);transition:transform 240ms cubic-bezier(.2,.75,.25,1)}
   .site-header.mobile-header-hidden:not(:has(:focus-visible)):not(:has(nav.open,nav.menu-closing)){transform:translateY(-100%);pointer-events:none}
 }
-@media(max-width:809px) and (prefers-reduced-motion:reduce){
+@media(max-width:699px) and (prefers-reduced-motion:reduce){
   .site-header{transition:none}
 }
 
@@ -217,7 +218,7 @@ html.project-open{overflow:hidden}
 }
 
 /* The tablet dropdown also uses full-width targets rather than text-only links. */
-@media(min-width:600px) and (max-width:809px){
+@media(min-width:600px) and (max-width:699px){
   .site-header nav{gap:0;padding:12px 0}
   .site-header nav>a,.site-header nav>.unavailable{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center}
 }
@@ -301,7 +302,7 @@ html.project-open{overflow:hidden}
   .page-intro:not(.logo-intro):has(.essay){--intro-content-delay:0ms}
   .page-intro:not(.logo-intro):has(.essay) .menu-toggle{animation:none}
 }
-@media(min-width:810px) and (prefers-reduced-motion:no-preference){
+@media(min-width:700px) and (prefers-reduced-motion:no-preference){
   /* Desktop menu stays visible on intra-site navigation. The initial
      load still reveals it after the animated logo. */
   .page-intro:not(.logo-intro){--intro-content-delay:0ms}
@@ -313,12 +314,12 @@ html.project-open{overflow:hidden}
 
 /* Mobile menu: the same soft rise/blur and 65ms stagger as the page reveal.
    Keep layout mounted during the exit so the reverse sequence can complete. */
-@media(max-width:809px){
+@media(max-width:699px){
   .site-header nav{display:flex;visibility:hidden;pointer-events:none}
   .site-header nav.open{visibility:visible;pointer-events:auto}
   .site-header nav.menu-closing{visibility:visible;pointer-events:none}
 }
-@media(max-width:809px) and (prefers-reduced-motion:no-preference){
+@media(max-width:699px) and (prefers-reduced-motion:no-preference){
   .site-header nav>a,.site-header nav>.unavailable{
     --menu-enter-delay:0ms;--menu-exit-delay:130ms;
     opacity:0;translate:0 24px;filter:blur(4px);
