@@ -667,7 +667,7 @@ if(gallery){
     // On Work, the image starts at the header's bottom edge. Give the menu
     // exactly 40px below its line box and center the logo above the menu.
     const navY=workPage?header.offsetHeight-40-navHeight:256;
-    const logoY=workPage?(navY-logoHeight)/2:120;
+    const logoY=workPage?(navY-logoHeight)/2+10:120;
     header.style.setProperty('--logo-x',mix((w-logoWidth)/2,margin,p)+'px');
     header.style.setProperty('--logo-y',mix(logoY-expandedOffset,(60-logoHeight*compactScale)/2,p)+'px');
     header.style.setProperty('--logo-scale',String(scale));
