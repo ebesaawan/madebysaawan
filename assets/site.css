@@ -224,6 +224,12 @@ html.project-open{overflow:hidden}
 }
 
 
+/* Preserve the original 200×37 artwork layout inside a padded 216×85 SVG.
+   The extra canvas accommodates the entire drop and bounce, even when a
+   browser composites the transformed header into its own layer. */
+.logo{position:relative;aspect-ratio:200 / 37}
+.site-header .logo .logo-art{position:absolute;left:-4%;top:50%;width:108%;height:auto;transform:translateY(-71.176470588%);overflow:visible;pointer-events:none}
+
 /* Logo intro: the original black art is revealed by the six hand-traced
    paths from Figma; the red guides themselves are never displayed. */
 .logo-pen{opacity:0}
@@ -234,10 +240,8 @@ html.project-open{overflow:hidden}
     animation:logo-write var(--pen-duration) linear var(--pen-delay) both
   }
   .logo-intro .logo-mask-complete{animation:logo-mask-finish 700ms steps(1,end) both}
-  /* Keep the entering word clipped, then allow it to rebound above its
-     original top edge without cutting off the letters. */
-  .logo-intro .logo-art{overflow:visible}
-  .logo-intro .logo-name-reveal{animation:logo-window-open 640ms steps(1,end) both}
+  /* Fade the word in during its fall instead of cutting it at a hard edge. */
+  .logo-intro .logo-name-reveal{animation:logo-name-visible 100ms ease-out 555ms both}
   .logo-intro .logo-name{transform-box:fill-box;transform-origin:50% 100%;animation:logo-name-enter 580ms linear 460ms both}
 }
 @keyframes logo-write{
@@ -246,7 +250,7 @@ html.project-open{overflow:hidden}
   100%{opacity:1;stroke-dashoffset:0}
 }
 @keyframes logo-mask-finish{from{opacity:0}to{opacity:1}}
-@keyframes logo-window-open{from{opacity:1}to{opacity:1;clip-path:none}}
+@keyframes logo-name-visible{from{opacity:0}to{opacity:1}}
 @keyframes logo-name-enter{
   /* Stretch in flight, compress on impact and gently compress again
      at each apex. Each rebound loses energy and deformation. */
