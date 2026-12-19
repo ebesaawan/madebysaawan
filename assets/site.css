@@ -427,9 +427,9 @@ body.work-page:has(.carousel-ready){height:100dvh;overflow:hidden}
 .gallery.carousel-ready .overlay{position:static;display:flex;width:min(427px,100%);padding:0;margin:23px 0 0;gap:6px;align-items:flex-start;color:#000;background:none;text-shadow:none;opacity:1;pointer-events:auto;font-size:16px;line-height:1.4;letter-spacing:0}
 .gallery.carousel-ready .work-tile:not([data-slot="active"]) .overlay{display:none}
 .gallery.carousel-ready .work-title{font-weight:700;line-height:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.gallery.carousel-ready .work-description{font-weight:400;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.gallery.carousel-ready .work-categories,.gallery.carousel-ready button.work-category{color:#808080;font-size:12px;pointer-events:auto;text-shadow:none}
-.gallery.carousel-ready button.work-category:hover,.gallery.carousel-ready button.work-category:focus-visible{color:#111}
+.gallery.carousel-ready .work-description{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-weight:400;font-size:inherit;line-height:1.4;color:#000;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* Keep category metadata for existing filters, but show only the Figma title and description. */
+.gallery .work-categories{display:none}
 body.work-page .work-filter{position:absolute;z-index:3;top:calc(var(--work-header-height) - 38px);left:0;margin-bottom:0}
 @media(max-width:699px){
   .gallery.carousel-ready{--caption-room:140px;--hero-h:max(56px,min(86vw,calc(var(--work-content-height) - var(--caption-room) - 24px)));--hero-w:86vw;--side-h:calc(var(--hero-h) * .8);--side-w:max(var(--side-h),13vw);--side-gap:8px;--stage-top:max(12px,calc((var(--work-content-height) - var(--hero-h) - var(--caption-room))/2))}

@@ -69,6 +69,15 @@ def shell(title, body, prefix='', active=None, article=False):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Made by Saawan</title><meta name="description" content="Art, illustration, design and thoughts by Saawan Ebe."><link rel="icon" type="image/png" sizes="32x32" href="{prefix}assets/favicon.png?v={FAVICON_VERSION}"><link rel="icon" type="image/svg+xml" sizes="any" href="{prefix}assets/favicon.svg?v={FAVICON_VERSION}"><link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_VERSION}">{LOGO_BOOT}<script src="{prefix}assets/site.js?v={JS_VERSION}" defer></script></head><body{' class="work-page"' if active=='work' else ''}>{nav}{body}</body></html>'''
 def put(path, content):
     p=DIST/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content)
+# Temporary carousel-only copy. A real CMS description always overrides it.
+GALLERY_PLACEHOLDERS = (
+    "A brief description of the artwork goes here.",
+    "A little context about the piece, its inspiration, and the idea behind the artwork.",
+    "A short note about this piece.",
+    "A few words about the concept and the process behind this particular piece.",
+    "A brief introduction to the work.",
+    "A short description about how the artwork came together and the details that shaped it.",
+)
 def gallery(prefix):
     items, projects = [], []
     for i,w in enumerate(work):
@@ -85,7 +94,9 @@ def gallery(prefix):
         categories=list(dict.fromkeys(c.strip() for c in raw_categories if isinstance(c,str) and c.strip()))
         labels='<span class="work-category-separator" aria-hidden="true">·</span>'.join(f'<span class="work-category">{esc(c)}</span>' for c in categories)
         subtitle=f'<span class="work-categories">{labels}</span>' if labels else ""
-        caption=f'<p class="work-description">{desc}</p>' if desc else ''
+        placeholder = ("A short two line description goes here about the art work or one line depending on the length."
+                       if w['slug'] == 'fan-art-of-soul' else GALLERY_PLACEHOLDERS[i % len(GALLERY_PLACEHOLDERS)])
+        caption=f'<span class="work-description">{desc or esc(placeholder)}</span>'
         items.append(f'<a class="work-tile tile-{i+1}" href="{prefix}work/{slug}/" data-project="{slug}" aria-label="{title}" aria-haspopup="dialog"><img src="{thumbnail}" alt="{thumbnail_alt}" loading="lazy"><span class="overlay"><span class="work-title">{title}</span>{caption}{subtitle}</span></a>')
         # The rich content may place artwork and text in any order. Without it,
         # show the existing default artwork at full project width.
