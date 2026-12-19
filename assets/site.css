@@ -470,3 +470,10 @@ body.work-page .work-filter{position:absolute;z-index:3;top:calc(var(--work-head
   .gallery.carousel-ready .work-project-link:focus-visible{outline:none}
   .gallery.carousel-ready .work-project-link{-webkit-tap-highlight-color:transparent}
 }
+
+/* Reserve the close-control gutter in the title only, not the artwork. */
+.project-heading{padding-right:max(0px,calc(68px - 9.85% / .803))}
+@media(min-width:700px) and (max-width:1199px){
+  .project-dialog{width:80vw}
+}
+@media(max-width:699px){.project-heading{padding-right:40px}}
