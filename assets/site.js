@@ -28,8 +28,8 @@ if(thoughtsList){
   const probe=document.createElement('main');
   probe.className='essay thought-heading-probe';
   probe.setAttribute('aria-hidden','true');
-  // The Thoughts listing and article can have different desktop header heights.
-  probe.style.top=(matchMedia('(min-width:700px)').matches?320:header.offsetHeight)+'px';
+  // The Thoughts listing and article share the same responsive header height.
+  probe.style.top=header.offsetHeight+'px';
   const heading=document.createElement('div');
   heading.className='essay-head';
   const back=document.createElement('span');
@@ -690,11 +690,11 @@ if(gallery){
     // Keep the expanded layout within its reserved page space when the
     // reader stops after a short scroll, instead of covering the article.
     const expandedOffset=clamp(window.scrollY,0,distance/2);
-    const listingPage=document.body.classList.contains('work-page')||!!document.querySelector('main.thoughts');
-    // On Work and Thoughts, content starts at the header's bottom edge. Give the menu
+    const sharedHeader=document.body.classList.contains('work-page')||!!document.querySelector('main.thoughts,main.essay');
+    // On Work, Thoughts and individual posts, content starts at the header's bottom edge. Give the menu
     // exactly 40px below its line box and center the logo above the menu.
-    const navY=listingPage?header.offsetHeight-40-navHeight:256;
-    const logoY=listingPage?(navY-logoHeight)/2+10:120;
+    const navY=sharedHeader?header.offsetHeight-40-navHeight:256;
+    const logoY=sharedHeader?(navY-logoHeight)/2+10:120;
     header.style.setProperty('--logo-x',mix((w-logoWidth)/2,margin,p)+'px');
     header.style.setProperty('--logo-y',mix(logoY-expandedOffset,(60-logoHeight*compactScale)/2,p)+'px');
     header.style.setProperty('--logo-scale',String(scale));

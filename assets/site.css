@@ -399,18 +399,18 @@ html.phone-nav-open .work-filter{visibility:hidden}
 @media(max-width:599px){.site-header nav{font-size:28px;gap:0}}
 /* Work homepage: one viewport with a centered card and adjacent artwork. */
 html:has(body.work-page .carousel-ready){overflow:hidden}
-body:is(.work-page,:has(main.thoughts)){--work-header-height:clamp(120px,37.025dvh,371px);--work-content-height:calc(100dvh - var(--work-header-height));}
+body:is(.work-page,:has(main:is(.thoughts,.essay))){--work-header-height:clamp(120px,37.025dvh,371px);--work-content-height:calc(100dvh - var(--work-header-height));}
 body.work-page:has(.carousel-ready){height:100dvh;overflow:hidden}
 @media(min-width:700px){
-  body:is(.work-page,:has(main.thoughts)) .site-header.scroll-header{height:var(--work-header-height)}
-  body:is(.work-page,:has(main.thoughts)) .site-header.scroll-header .logo{width:241px;height:44.585px}
-  .thoughts{margin-top:0}
+  body:is(.work-page,:has(main:is(.thoughts,.essay))) .site-header.scroll-header{height:var(--work-header-height)}
+  body:is(.work-page,:has(main:is(.thoughts,.essay))) .site-header.scroll-header .logo{width:241px;height:44.585px}
+  :is(.thoughts,.essay){margin-top:0}
 }
 @media(max-width:699px){
-  body:is(.work-page,:has(main.thoughts)){--work-header-height:60px;--listing-hero-h:max(56px,min(86vw,calc(var(--work-content-height) - 164px)));--listing-content-gap:max(12px,calc((var(--work-content-height) - var(--listing-hero-h) - 140px)/2))}
-  .thoughts{margin-top:var(--listing-content-gap)}
+  body:is(.work-page,:has(main:is(.thoughts,.essay))){--work-header-height:60px;--listing-hero-h:max(56px,min(86vw,calc(var(--work-content-height) - 164px)));--listing-content-gap:max(12px,calc((var(--work-content-height) - var(--listing-hero-h) - 140px)/2))}
+  :is(.thoughts,.essay){margin-top:var(--listing-content-gap)}
 }
-@media(max-width:599px){body:is(.work-page,:has(main.thoughts)){--work-header-height:81px}}
+@media(max-width:599px){body:is(.work-page,:has(main:is(.thoughts,.essay))){--work-header-height:81px}}
 .thoughts .thought:first-child{padding-top:0}
 .gallery.carousel-ready{
   --caption-room:140px;
