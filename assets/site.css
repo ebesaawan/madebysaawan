@@ -495,7 +495,7 @@ body.work-page .work-filter{position:absolute;z-index:3;top:calc(var(--work-head
   body.work-page .gallery.carousel-ready .work-description{-webkit-line-clamp:2}
 }
 @media (orientation:landscape) and (max-height:520px) and (min-width:700px) and (max-width:1199px) and (pointer:coarse){
-  body.work-page{--work-header-height:60px}
+  body.work-page:has(.carousel-ready){--work-header-height:60px}
   body.work-page .site-header.scroll-header .logo{
     position:absolute;left:max(24px,env(safe-area-inset-left));top:50%;
     width:152px;height:28.12px;transform:translateY(-50%);
