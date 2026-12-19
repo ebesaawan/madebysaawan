@@ -117,7 +117,7 @@ a:hover{color:#f24a35;text-decoration:none}
 /* Work post modal: content-height for short posts, viewport-capped for long posts. */
 html.project-open{overflow:hidden}
 .project-dialog{
-  width:calc((100vw - 48px)/1.55);height:auto;
+  width:calc((100vw - 48px)/1.55);height:fit-content;
   max-width:none;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);
   margin:auto;padding:0;border:0;border-radius:16px;
   background:#fff;color:#000;overflow:hidden;
