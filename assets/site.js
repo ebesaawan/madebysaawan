@@ -578,9 +578,10 @@ if(gallery){
     // reader stops after a short scroll, instead of covering the article.
     const expandedOffset=clamp(window.scrollY,0,distance/2);
     const workPage=document.body.classList.contains('work-page');
-    // Match the 1280 × 1002 Figma header, scaling down for shorter windows.
-    const logoY=workPage?Math.min(154.62,Math.max(36,window.innerHeight*.1543)):120;
-    const navY=workPage?Math.min(300,Math.max(85,window.innerHeight*.2994)):256;
+    // On Work, the image starts at the header's bottom edge. Give the menu
+    // exactly 40px below its line box and center the logo above the menu.
+    const navY=workPage?header.offsetHeight-40-navHeight:256;
+    const logoY=workPage?(navY-logoHeight)/2:120;
     header.style.setProperty('--logo-x',mix((w-logoWidth)/2,margin,p)+'px');
     header.style.setProperty('--logo-y',mix(logoY-expandedOffset,(60-logoHeight*compactScale)/2,p)+'px');
     header.style.setProperty('--logo-scale',String(scale));
