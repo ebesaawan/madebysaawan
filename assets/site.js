@@ -502,8 +502,8 @@ if(gallery){
  reset();
 })();
 
-/* Scroll-linked desktop header. Fixed-distance progress follows the user's
-   scroll, with a short time-based smoothing filter for fast scrolls. */
+/* Scroll-linked desktop header: follow the scroll, then settle to the nearest
+   complete state after a brief pause rather than freezing midway. */
 (function scrollHeader(){
   const header=document.querySelector('.site-header');
   if(!header)return;
@@ -511,8 +511,8 @@ if(gallery){
   if(!nav||!logo)return;
   const desktop=matchMedia('(min-width:810px)');
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-  const distance=220;
-  let progress=0, target=0, frame=0, last=0;
+  const distance=220, settleDelay=150;
+  let progress=0, target=0, frame=0, last=0, settleTimer=0, previousY=Math.max(0,window.scrollY);
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   const mix=(a,b,t)=>a+(b-a)*t;
   function draw(p){
@@ -523,14 +523,20 @@ if(gallery){
     const logoWidth=logo.offsetWidth,logoHeight=logo.offsetHeight;
     const compactScale=152/logoWidth;
     const scale=mix(1,compactScale,p);
+    // Keep the expanded layout within its reserved page space when the
+    // reader stops after a short scroll, instead of covering the article.
+    const expandedOffset=clamp(window.scrollY,0,distance/2);
     header.style.setProperty('--logo-x',mix((w-logoWidth)/2,margin,p)+'px');
-    header.style.setProperty('--logo-y',mix(120,(60-logoHeight*compactScale)/2,p)+'px');
+    header.style.setProperty('--logo-y',mix(120-expandedOffset,(60-logoHeight*compactScale)/2,p)+'px');
     header.style.setProperty('--logo-scale',String(scale));
     header.style.setProperty('--nav-x',mix((w-navWidth)/2,w-margin-navWidth,p)+'px');
-    header.style.setProperty('--nav-y',mix(256,(60-navHeight)/2,p)+'px');
+    header.style.setProperty('--nav-y',mix(256-expandedOffset,(60-navHeight)/2,p)+'px');
     header.style.setProperty('--header-glass',String(clamp((p-.5)*2,0,1)));
   }
   function getTarget(){return clamp(window.scrollY/distance,0,1)}
+  function stableTarget(){return getTarget()>=.5?1:0}
+  function clearSettle(){clearTimeout(settleTimer);settleTimer=0}
+  function scheduleFrame(){if(!frame)frame=requestAnimationFrame(tick)}
   function tick(now){
     frame=0;
     if(!desktop.matches)return;
@@ -544,22 +550,39 @@ if(gallery){
   }
   function onScroll(){
     if(!desktop.matches)return;
-    target=getTarget();
-    if(!frame)frame=requestAnimationFrame(tick);
+    clearSettle();
+    const y=Math.max(0,window.scrollY), direction=Math.sign(y-previousY);
+    previousY=y;
+    const raw=getTarget();
+    // A resumed scroll should not move the header against the gesture
+    // merely because the previous pause moved it to an endpoint.
+    target=reduced.matches?stableTarget():raw===0?0:raw===1?1:direction>0?Math.max(target,raw):direction<0?Math.min(target,raw):target;
+    scheduleFrame();
+    if(!reduced.matches&&raw>0&&raw<1){
+      settleTimer=setTimeout(()=>{
+        settleTimer=0;
+        if(!desktop.matches)return;
+        target=stableTarget();
+        scheduleFrame();
+      },settleDelay);
+    }
   }
   function onResize(){
+    clearSettle();
     if(frame){cancelAnimationFrame(frame);frame=0}
     last=0;
+    previousY=Math.max(0,window.scrollY);
     header.classList.toggle('scroll-header',desktop.matches);
     if(!desktop.matches)return;
-    target=getTarget();
-    progress=reduced.matches?(target>=.5?1:0):target;
+    target=stableTarget();
+    progress=target;
     draw(progress);
   }
   window.addEventListener('scroll',onScroll,{passive:true});
   window.addEventListener('resize',onResize,{passive:true});
   desktop.addEventListener('change',onResize);
   reduced.addEventListener('change',onResize);
-  if(document.fonts)document.fonts.ready.then(onResize);
+  window.addEventListener('pageshow',onResize);
+  if(document.fonts)document.fonts.ready.then(()=>{if(desktop.matches)draw(progress)});
   onResize();
 })();
