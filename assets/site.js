@@ -161,8 +161,8 @@ if(articleBack){
 const menu = document.querySelector('.menu-toggle');
 if(menu){
  const nav=document.querySelector('#nav');
- const phone=matchMedia('(max-width:599px)');
- const compact=matchMedia('(max-width:699px)');
+ const phone=matchMedia('(max-width:599px), (orientation:landscape) and (max-height:520px) and (max-width:1199px) and (pointer:coarse)');
+ const compact=matchMedia('(max-width:699px), (orientation:landscape) and (max-height:520px) and (max-width:1199px) and (pointer:coarse)');
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  const header=menu.closest('.site-header');
  const page=document.querySelector('main');
@@ -611,7 +611,7 @@ if(gallery){
  const header=document.querySelector('.site-header');
  if(!header)return;
  const nav=header.querySelector('nav');
- const compact=matchMedia('(max-width:699px)');
+ const compact=matchMedia('(max-width:699px), (orientation:landscape) and (max-height:520px) and (max-width:1199px) and (pointer:coarse)');
  const threshold=10;
  let previous=0,travel=0,direction=0,frame=0;
  function scrollPosition(){
@@ -659,7 +659,8 @@ if(gallery){
   if(!header)return;
   const nav=header.querySelector('nav'), logo=header.querySelector('.logo');
   if(!nav||!logo)return;
-  const desktop=matchMedia('(min-width:700px)');
+  const compact=matchMedia('(max-width:699px), (orientation:landscape) and (max-height:520px) and (max-width:1199px) and (pointer:coarse)');
+  const desktop={get matches(){return !compact.matches},addEventListener:(...args)=>compact.addEventListener(...args)};
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const distance=220, settleDelay=150;
   let progress=0, target=0, frame=0, last=0, settleTimer=0, previousY=Math.max(0,window.scrollY);
