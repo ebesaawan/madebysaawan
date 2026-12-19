@@ -463,3 +463,9 @@ body.work-page .work-filter{position:absolute;z-index:3;top:calc(var(--work-head
   }
 }
 @media(prefers-reduced-motion:reduce){.gallery.carousel-ready .work-tile,.gallery.carousel-ready .work-project-link{transition:none}}
+
+/* Touch-first carousel: suppress persistent tap focus outlines, retain keyboard focus-visible. */
+@media (hover:none), (pointer:coarse){
+  .gallery.carousel-ready .work-project-link:focus:not(:focus-visible){outline:none}
+  .gallery.carousel-ready .work-project-link{-webkit-tap-highlight-color:transparent}
+}
