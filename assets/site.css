@@ -412,7 +412,8 @@ body.work-page:has(.carousel-ready){height:100dvh;overflow:hidden}
   --side-w:calc(var(--hero-w) * .4705882);
   --side-gap:24px;
   --stage-top:0px;
-  position:relative;display:block;isolation:isolate;margin:0;width:100%;height:var(--work-content-height);overflow:hidden;touch-action:pan-y;
+  /* Clip neighboring cards at the viewport edges, but allow hover growth and shadows above the stage. */
+  position:relative;display:block;isolation:isolate;margin:0;width:100%;height:var(--work-content-height);overflow:visible;overflow-x:clip;overflow-y:visible;touch-action:pan-y;
 }
 .gallery.carousel-ready .work-tile{position:absolute;left:50%;top:var(--stage-top);width:var(--hero-w);transform:translateX(-50%);background:transparent;overflow:visible;box-shadow:none;border-radius:0;transition:left 380ms cubic-bezier(.22,.75,.25,1),top 380ms cubic-bezier(.22,.75,.25,1),width 380ms cubic-bezier(.22,.75,.25,1);z-index:1}
 .gallery.carousel-ready .work-tile:hover{transform:translateX(-50%);box-shadow:none}
