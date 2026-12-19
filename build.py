@@ -66,7 +66,7 @@ def shell(title, body, prefix='', active=None, article=False):
 <span class="unavailable" aria-disabled="true">About</span>
 </nav></header>'''
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Made by Saawan</title><meta name="description" content="Art, illustration, design and thoughts by Saawan Ebe."><link rel="icon" type="image/png" sizes="32x32" href="{prefix}assets/favicon.png?v={FAVICON_VERSION}"><link rel="icon" type="image/svg+xml" sizes="any" href="{prefix}assets/favicon.svg?v={FAVICON_VERSION}"><link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_VERSION}">{LOGO_BOOT}<script src="{prefix}assets/site.js?v={JS_VERSION}" defer></script></head><body>{nav}{body}</body></html>'''
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Made by Saawan</title><meta name="description" content="Art, illustration, design and thoughts by Saawan Ebe."><link rel="icon" type="image/png" sizes="32x32" href="{prefix}assets/favicon.png?v={FAVICON_VERSION}"><link rel="icon" type="image/svg+xml" sizes="any" href="{prefix}assets/favicon.svg?v={FAVICON_VERSION}"><link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_VERSION}">{LOGO_BOOT}<script src="{prefix}assets/site.js?v={JS_VERSION}" defer></script></head><body{' class="work-page"' if active=='work' else ''}>{nav}{body}</body></html>'''
 def put(path, content):
     p=DIST/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content)
 def gallery(prefix):
@@ -85,7 +85,8 @@ def gallery(prefix):
         categories=list(dict.fromkeys(c.strip() for c in raw_categories if isinstance(c,str) and c.strip()))
         labels='<span class="work-category-separator" aria-hidden="true">·</span>'.join(f'<span class="work-category">{esc(c)}</span>' for c in categories)
         subtitle=f'<span class="work-categories">{labels}</span>' if labels else ""
-        items.append(f'<a class="work-tile tile-{i+1}" href="{prefix}work/{slug}/" data-project="{slug}" aria-label="{title}" aria-haspopup="dialog"><img src="{thumbnail}" alt="{thumbnail_alt}" loading="lazy"><span class="overlay"><span class="work-title">{title}</span>{subtitle}</span></a>')
+        caption=f'<p class="work-description">{desc}</p>' if desc else ''
+        items.append(f'<a class="work-tile tile-{i+1}" href="{prefix}work/{slug}/" data-project="{slug}" aria-label="{title}" aria-haspopup="dialog"><img src="{thumbnail}" alt="{thumbnail_alt}" loading="lazy"><span class="overlay"><span class="work-title">{title}</span>{caption}{subtitle}</span></a>')
         # The rich content may place artwork and text in any order. Without it,
         # show the existing default artwork at full project width.
         body=article_body(w.get('body') or '',prefix).strip()

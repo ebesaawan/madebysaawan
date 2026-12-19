@@ -252,6 +252,8 @@ if(gallery){
  filterBar.append(filterTitle,showAll);
  gallery.before(filterBar);
  let category='';
+ let selectedTile=tiles[0]||null;
+ let swipeUntil=0;
  function currentCategory(){
   return categories.get((new URL(location.href).searchParams.get('category')||'').trim().toLowerCase())||'';
  }
@@ -275,7 +277,7 @@ if(gallery){
  // Filter changes are a two-phase transition, with the same easing and
  // stagger as the Thoughts exit and the normal gallery entrance.
  let categoryMotion=null;
- const visibleTiles=()=>tiles.filter(tile=>!tile.hidden);
+ const visibleTiles=()=>tiles.filter(tile=>!tile.hidden&&tile.dataset.slot!=='off');
  function stopCategoryMotion(){
   if(!categoryMotion)return;
   const motion=categoryMotion;
@@ -286,7 +288,7 @@ if(gallery){
  }
  function focusCategory(){
   if(category)showAll.focus({preventScroll:true});
-  else if(tiles.length)projectLink(tiles[0]).focus({preventScroll:true});
+  else if(selectedTile)projectLink(selectedTile).focus({preventScroll:true});
  }
  function commitCategory(value){
   history.pushState(null,'',categoryURL(home,value));
@@ -333,29 +335,75 @@ if(gallery){
    }
   }
  }
- // Measure actual content heights; dense grid placement fills the shortest available column.
- const rowUnit=2, gutter=16;
- let layoutFrame=0;
+ // Carousel follows CMS order; offscreen slides are not keyboard targets.
  function layout(){
-  layoutFrame=0;
+  const available=tiles.filter(tile=>!tile.hidden);
+  if(!available.includes(selectedTile))selectedTile=available[0]||null;
+  const i=available.indexOf(selectedTile);
+  const prev=available.length>2?available[(i-1+available.length)%available.length]:null;
+  const next=available.length>1?available[(i+1)%available.length]:null;
+  gallery.classList.add('carousel-ready');
   tiles.forEach(tile=>{
-   if(tile.hidden)return;
-   // Use the untransformed layout height, even while a tile is hovered.
-   const height=parseFloat(getComputedStyle(tile).height)||tile.offsetHeight;
-   const span=Math.max(1,Math.ceil((height+gutter)/rowUnit));
-   const value='span '+span;
-   if(tile.style.gridRowEnd!==value)tile.style.gridRowEnd=value;
+   const slot=tile===selectedTile?'active':tile===prev?'prev':tile===next?'next':'off';
+   tile.dataset.slot=slot;
+   tile.inert=slot==='off'||tile.hidden;
+   const link=projectLink(tile);
+   const label=link.querySelector('img').alt;
+   link.setAttribute('aria-label',slot==='active'?label:'Show '+label);
+   if(slot==='active')link.setAttribute('aria-haspopup','dialog');
+   else link.removeAttribute('aria-haspopup');
   });
-  gallery.classList.add('masonry-ready');
  }
- function scheduleLayout(){if(!layoutFrame)layoutFrame=requestAnimationFrame(layout)}
+ function selectSlide(tile,focus=false){
+  if(!tile||tile.hidden||categoryMotion)return;
+  gallery.classList.add('intro-finished');
+  selectedTile=tile;layout();
+  if(focus)projectLink(tile).focus({preventScroll:true});
+ }
+ function stepSlide(delta,focus=false){
+  const list=tiles.filter(tile=>!tile.hidden);
+  if(list.length<2)return;
+  selectSlide(list[(list.indexOf(selectedTile)+delta+list.length)%list.length],focus);
+ }
+ gallery.addEventListener('keydown',event=>{
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+   event.preventDefault();stepSlide(event.key==='ArrowLeft'?-1:1,true);
+  }
+ });
+ let touchStart=null;
+ gallery.addEventListener('touchstart',event=>{
+  if(event.touches.length===1)touchStart={x:event.touches[0].clientX,y:event.touches[0].clientY};
+ },{passive:true});
+ gallery.addEventListener('touchend',event=>{
+  if(!touchStart)return;
+  const t=event.changedTouches[0],dx=t.clientX-touchStart.x,dy=t.clientY-touchStart.y;
+  touchStart=null;
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.3){swipeUntil=performance.now()+350;stepSlide(dx<0?1:-1)}
+ },{passive:true});
+ gallery.addEventListener('touchcancel',()=>{touchStart=null},{passive:true});
+ let lastWheel=0;
+ gallery.addEventListener('wheel',event=>{
+  if(Math.abs(event.deltaX)<Math.abs(event.deltaY)||Math.abs(event.deltaX)<8)return;
+  event.preventDefault();
+  if(performance.now()-lastWheel<450)return;
+  lastWheel=performance.now();stepSlide(event.deltaX>0?1:-1);
+ },{passive:false});
+ // Match the color of the artwork's edge, without cropping the image.
+ tiles.forEach(tile=>{
+  const img=tile.querySelector('img');
+  function background(){
+   try{
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(img,0,0,1,1,0,0,1,1);
+    const [r,g,b,a]=ctx.getImageData(0,0,1,1).data;
+    if(a>240)tile.style.setProperty('--art-bg','rgb('+r+','+g+','+b+')');
+   }catch(e){}
+  }
+  if(img.complete&&img.naturalWidth)background();
+  else img.addEventListener('load',background,{once:true});
+ });
  layout();
- if('ResizeObserver' in window){
-  const observer=new ResizeObserver(scheduleLayout);
-  tiles.forEach(tile=>observer.observe(tile));
- }
- tiles.forEach(tile=>tile.querySelector('img').addEventListener('load',scheduleLayout));
- window.addEventListener('resize',scheduleLayout,{passive:true});
  // Pin relative asset and navigation URLs to the document that was loaded.
  // Otherwise pushState to a nested project URL would change their resolution.
  const base=document.createElement('base');
@@ -395,6 +443,7 @@ if(gallery){
    return;
   }
   closing=false;
+  if(!tile.hidden){selectedTile=tile;layout()}
   const changed=active!==tile||!d.open;
   if(changed){
    const template=document.getElementById('project-'+tile.dataset.project);
@@ -439,6 +488,8 @@ if(gallery){
    if(categoryMotion){event.preventDefault();return}
    if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
    event.preventDefault();
+   if(performance.now()<swipeUntil)return;
+   if(tile!==selectedTile){selectSlide(tile,true);return}
    history.pushState({workOverlay:true},'',categoryURL(link.href,category));
    syncProject();
   });
@@ -526,11 +577,13 @@ if(gallery){
     // Keep the expanded layout within its reserved page space when the
     // reader stops after a short scroll, instead of covering the article.
     const expandedOffset=clamp(window.scrollY,0,distance/2);
+    const logoY=document.body.classList.contains('work-page')?Math.min(154.62,Math.max(36,window.innerHeight*.1543)):120;
+    const navY=document.body.classList.contains('work-page')?Math.min(300,Math.max(85,window.innerHeight*.2994)):256;
     header.style.setProperty('--logo-x',mix((w-logoWidth)/2,margin,p)+'px');
-    header.style.setProperty('--logo-y',mix(120-expandedOffset,(60-logoHeight*compactScale)/2,p)+'px');
+    header.style.setProperty('--logo-y',mix(logoY-expandedOffset,(60-logoHeight*compactScale)/2,p)+'px');
     header.style.setProperty('--logo-scale',String(scale));
     header.style.setProperty('--nav-x',mix((w-navWidth)/2,w-margin-navWidth,p)+'px');
-    header.style.setProperty('--nav-y',mix(256-expandedOffset,(60-navHeight)/2,p)+'px');
+    header.style.setProperty('--nav-y',mix(navY-expandedOffset,(60-navHeight)/2,p)+'px');
     header.style.setProperty('--header-glass',String(clamp((p-.5)*2,0,1)));
   }
   function getTarget(){return clamp(window.scrollY/distance,0,1)}
