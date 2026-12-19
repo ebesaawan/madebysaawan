@@ -296,7 +296,7 @@ if(gallery){
   window.scrollTo(0,0);
  }
  async function chooseCategory(value){
-  if(value===category||categoryMotion)return;
+  if(value===category||categoryMotion||slideMotion)return;
   gallery.classList.add('intro-finished');
   if(reduceMotion.matches||!gallery.animate){
    commitCategory(value);
@@ -335,16 +335,20 @@ if(gallery){
    }
   }
  }
- // Carousel follows CMS order; offscreen slides are not keyboard targets.
- function layout(){
+ // Carousel positions form a continuous horizontal track, including two
+ // offscreen entry/exit positions. Never animate an incoming card from center.
+ let slideMotion=null;
+ function slotsFor(selected){
   const available=tiles.filter(tile=>!tile.hidden);
-  if(!available.includes(selectedTile))selectedTile=available[0]||null;
-  const i=available.indexOf(selectedTile);
+  const i=available.indexOf(selected);
   const prev=available.length>2?available[(i-1+available.length)%available.length]:null;
   const next=available.length>1?available[(i+1)%available.length]:null;
+  return new Map(tiles.map(tile=>[tile,tile===selected?'active':tile===prev?'prev':tile===next?'next':'off']));
+ }
+ function applySlots(slots){
   gallery.classList.add('carousel-ready');
   tiles.forEach(tile=>{
-   const slot=tile===selectedTile?'active':tile===prev?'prev':tile===next?'next':'off';
+   const slot=slots.get(tile);
    tile.dataset.slot=slot;
    tile.inert=slot==='off'||tile.hidden;
    const link=projectLink(tile);
@@ -354,16 +358,79 @@ if(gallery){
    else link.removeAttribute('aria-haspopup');
   });
  }
- function selectSlide(tile,focus=false){
-  if(!tile||tile.hidden||categoryMotion)return;
+ function finishSlide(focus=false){
+  if(!slideMotion)return;
+  const motion=slideMotion;
+  slideMotion=null;
+  clearTimeout(motion.timer);
+  gallery.classList.add('track-preparing');
+  motion.ghosts.forEach(ghost=>ghost.remove());
+  applySlots(slotsFor(selectedTile));
+  gallery.classList.remove('track-moving');
+  void gallery.offsetWidth;
+  gallery.classList.remove('track-preparing');
+  if(focus&&motion.focus&&selectedTile)projectLink(selectedTile).focus({preventScroll:true});
+ }
+ function layout(){
+  finishSlide();
+  const available=tiles.filter(tile=>!tile.hidden);
+  if(!available.includes(selectedTile))selectedTile=available[0]||null;
+  gallery.classList.add('track-preparing');
+  applySlots(slotsFor(selectedTile));
+  void gallery.offsetWidth;
+  gallery.classList.remove('track-preparing');
+ }
+ function selectSlide(tile,focus=false,direction=0){
+  if(!tile||tile.hidden||tile===selectedTile||categoryMotion||slideMotion)return;
   gallery.classList.add('intro-finished');
-  selectedTile=tile;layout();
-  if(focus)projectLink(tile).focus({preventScroll:true});
+  if(!direction)direction=tile.dataset.slot==='prev'?-1:1;
+  const available=tiles.filter(t=>!t.hidden);
+  if(available.length===2)direction=1;
+  const oldSlots=slotsFor(selectedTile),newSlots=slotsFor(tile);
+  selectedTile=tile;
+  if(reduceMotion.matches){
+   layout();
+   if(focus)projectLink(tile).focus({preventScroll:true});
+   return;
+  }
+  const entering=direction>0?'far-next':'far-prev';
+  const leaving=direction>0?'far-prev':'far-next';
+  const motion={ghosts:[],focus,timer:0};
+  slideMotion=motion;
+  gallery.classList.add('track-preparing','track-moving');
+  const departing=[];
+  tiles.forEach(t=>{
+   const old=oldSlots.get(t),next=newSlots.get(t);
+   if(old==='off'&&next!=='off'){
+    t.dataset.slot=entering;
+   }else if(old!=='off'&&next==='off'){
+    departing.push(t);
+   }else if((direction>0&&next==='next'&&(old==='prev'||old==='active'))||
+            (direction<0&&next==='prev'&&(old==='next'||old==='active'))){
+    // With only two/three cards, wrapping can reuse the departing card.
+    // A temporary noninteractive copy exits one edge while the original
+    // enters from the other, rather than crossing behind the center.
+    const ghost=t.cloneNode(true);
+    ghost.inert=true;
+    ghost.setAttribute('aria-hidden','true');
+    ghost.classList.add('track-ghost');
+    gallery.append(ghost);
+    motion.ghosts.push(ghost);
+    departing.push(ghost);
+    t.dataset.slot=entering;
+   }
+  });
+  void gallery.offsetWidth;
+  gallery.classList.remove('track-preparing');
+  void gallery.offsetWidth;
+  applySlots(newSlots);
+  departing.forEach(t=>{t.dataset.slot=leaving});
+  motion.timer=setTimeout(()=>finishSlide(true),420);
  }
  function stepSlide(delta,focus=false){
   const list=tiles.filter(tile=>!tile.hidden);
-  if(list.length<2)return;
-  selectSlide(list[(list.indexOf(selectedTile)+delta+list.length)%list.length],focus);
+  if(list.length<2||slideMotion)return;
+  selectSlide(list[(list.indexOf(selectedTile)+delta+list.length)%list.length],focus,delta);
  }
  gallery.addEventListener('keydown',event=>{
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
@@ -504,7 +571,7 @@ if(gallery){
  tiles.forEach(tile=>{
   const link=projectLink(tile);
   link.addEventListener('click',event=>{
-   if(categoryMotion){event.preventDefault();return}
+   if(categoryMotion||slideMotion){event.preventDefault();return}
    if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
    event.preventDefault();
    if(performance.now()<swipeUntil)return;
@@ -520,7 +587,7 @@ if(gallery){
  d.addEventListener('click',event=>{if(event.target===d)dismissProject()});
  window.addEventListener('popstate',()=>{stopCategoryMotion();applyCategory();syncProject()});
  window.addEventListener('pagehide',stopCategoryMotion);
- reduceMotion.addEventListener('change',()=>{if(reduceMotion.matches)stopCategoryMotion()});
+ reduceMotion.addEventListener('change',()=>{if(reduceMotion.matches){stopCategoryMotion();finishSlide(true)}});
  applyCategory();
  syncProject();
 }
