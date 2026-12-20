@@ -132,7 +132,7 @@ html.project-open{overflow:hidden}
 .project-close img{display:block;width:29px;height:28px}
 .project-close:hover,.project-close:focus-visible{background:#fff}
 .project-scroll{width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
-.project-content{width:100%;padding:24px;margin:auto}
+.project-content{width:100%;padding:32px;margin:auto}
 .project-heading{width:100%;margin:0 auto 32px}
 .project-heading h1{font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-weight:500;font-size:24px;line-height:1.2;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
 .project-body{width:100%;margin:auto;display:flex;flex-direction:column;align-items:center;gap:48px;font-size:16px;line-height:1.6;letter-spacing:-.01em;font-weight:400;color:#000;overflow-wrap:anywhere}
@@ -468,7 +468,7 @@ body.work-page .work-filter{position:absolute;z-index:3;top:calc(var(--work-head
 }
 
 /* Reserve the close-control gutter in the title only, not the artwork. */
-.project-heading{padding-right:44px}
+.project-heading{padding-right:36px}
 @media(min-width:700px) and (max-width:1199px){
   .project-dialog{width:80vw}
 }
