@@ -49,7 +49,7 @@ def article_body(value, prefix='../../'):
 def asset_version(name):
     return hashlib.sha256((ROOT / 'assets' / name).read_bytes()).hexdigest()[:12]
 CSS_VERSION, JS_VERSION = asset_version('site.css'), asset_version('site.js')
-FAVICON_VERSION = asset_version('favicon.svg')
+FAVICON_VERSION = hashlib.sha256((ROOT / 'assets' / 'favicon.png').read_bytes() + (ROOT / 'assets' / 'favicon-large.png').read_bytes()).hexdigest()[:12]
 LOGO_MARKUP = (ROOT / 'assets' / 'logo-intro.svg').read_text()
 # A menu-link navigation reveals the destination without replaying the logo.
 # Fresh tabs and explicit reloads retain the full entrance sequence.
@@ -66,7 +66,7 @@ def shell(title, body, prefix='', active=None, article=False):
 <span class="unavailable" aria-disabled="true">About</span>
 </nav></header>'''
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Made by Saawan</title><meta name="description" content="Art, illustration, design and thoughts by Saawan Ebe."><link rel="icon" type="image/png" sizes="32x32" href="{prefix}assets/favicon.png?v={FAVICON_VERSION}"><link rel="icon" type="image/svg+xml" sizes="any" href="{prefix}assets/favicon.svg?v={FAVICON_VERSION}"><link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_VERSION}">{LOGO_BOOT}<script src="{prefix}assets/site.js?v={JS_VERSION}" defer></script></head><body{' class="work-page"' if active=='work' else ''}>{nav}{body}</body></html>'''
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Made by Saawan</title><meta name="description" content="Art, illustration, design and thoughts by Saawan Ebe."><link rel="icon" type="image/png" sizes="32x32" href="{prefix}assets/favicon.png?v={FAVICON_VERSION}"><link rel="icon" type="image/png" sizes="192x192" href="{prefix}assets/favicon-large.png?v={FAVICON_VERSION}"><link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_VERSION}">{LOGO_BOOT}<script src="{prefix}assets/site.js?v={JS_VERSION}" defer></script></head><body{' class="work-page"' if active=='work' else ''}>{nav}{body}</body></html>'''
 def put(path, content):
     p=DIST/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content)
 # Temporary carousel-only copy. A real CMS description always overrides it.
