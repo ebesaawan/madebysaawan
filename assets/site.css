@@ -132,7 +132,7 @@ html.project-open{overflow:hidden}
 .project-close img{display:block;width:29px;height:28px}
 .project-close:hover,.project-close:focus-visible{background:#fff}
 .project-scroll{width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
-.project-content{width:100%;padding:24px 9.85% 56px;margin:auto}
+.project-content{width:100%;padding:24px;margin:auto}
 .project-heading{width:100%;margin:0 auto 32px}
 .project-heading h1{font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-weight:500;font-size:24px;line-height:1.2;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
 .project-body{width:100%;margin:auto;display:flex;flex-direction:column;align-items:center;gap:48px;font-size:16px;line-height:1.6;letter-spacing:-.01em;font-weight:400;color:#000;overflow-wrap:anywhere}
@@ -147,14 +147,10 @@ html.project-open{overflow:hidden}
 .project-body figure figcaption{max-width:426px;margin:12px auto 0;font-size:14px;color:#777}
 @media(max-width:699px){
  .project-dialog{width:calc(100% - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
- .project-content{padding:24px clamp(20px,9.85vw,72px) 40px}
  .project-close{top:8px;right:8px}
- .project-heading{padding-right:28px;margin-bottom:32px}
  .project-body{gap:36px}
 }
 @media(max-width:480px){
- .project-content{padding:24px 20px 32px}
- .project-heading{padding-right:36px}
  .project-heading h1{font-size:22px}
  .project-body{gap:32px}
 }
@@ -472,11 +468,10 @@ body.work-page .work-filter{position:absolute;z-index:3;top:calc(var(--work-head
 }
 
 /* Reserve the close-control gutter in the title only, not the artwork. */
-.project-heading{padding-right:max(0px,calc(68px - 9.85% / .803))}
+.project-heading{padding-right:44px}
 @media(min-width:700px) and (max-width:1199px){
   .project-dialog{width:80vw}
 }
-@media(max-width:699px){.project-heading{padding-right:40px}}
 
 /* Phone landscape: a compact header and a height-driven artwork track.
    A short, touch-first landscape viewport is not the desktop/iPad layout. */
