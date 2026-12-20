@@ -551,3 +551,31 @@ body.work-page .work-filter{top:60px}
     transition-delay:var(--menu-enter-delay)
   }
 }
+
+
+/* The Work carousel never scrolls vertically. Anchor its expanded header
+   to the same live viewport-sized box as the gallery, not to JS-measured
+   fixed offsets that can become stale as mobile browser chrome changes. */
+body.work-page:has(.carousel-ready) .site-header.scroll-header .logo{
+  position:absolute;left:50%;top:calc((100% - 40px - 20.8px)/2 + 10px);
+  transform:translate(-50%,-50%);
+}
+body.work-page:has(.carousel-ready) .site-header.scroll-header nav{
+  position:absolute;left:50%;top:calc(100% - 40px);
+  transform:translate(-50%,-100%);
+}
+
+/* Landscape tablets retain the full navigation. Reclaim vertical space
+   and size the featured card by both available height and width so its
+   artwork keeps the intended proportions. Phone landscape is separate. */
+@media (orientation:landscape) and (min-width:700px) and (max-width:1199px) and (min-height:521px) and (pointer:coarse){
+  body.work-page:has(.carousel-ready){
+    --work-header-height:clamp(136px,27dvh,230px);
+  }
+  body.work-page .gallery.carousel-ready{
+    --caption-room:112px;
+    --side-w:calc(var(--hero-w) * .66);
+    --hero-w:min(calc((100vw - 2 * var(--side-gap))/1.55),calc((var(--work-content-height) - var(--caption-room))/.59097));
+  }
+  body.work-page .gallery.carousel-ready .overlay{margin-top:16px}
+}
