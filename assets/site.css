@@ -126,14 +126,14 @@ html.project-open{overflow:hidden}
 .project-dialog[open]{display:flex;flex-direction:column}
 .project-dialog::backdrop{background:rgba(255,255,255,.75)}
 .project-close{
-  position:absolute;top:12px;right:12px;z-index:2;display:grid;place-items:center;
+  position:absolute;top:22px;right:24px;z-index:2;display:grid;place-items:center;
   width:48px;height:48px;padding:0;border:0;border-radius:8px;background:#fff;cursor:pointer
 }
 .project-close img{display:block;width:29px;height:28px}
 .project-close:hover,.project-close:focus-visible{background:#fff}
 .project-scroll{width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
-.project-content{width:100%;padding:32px;margin:auto}
-.project-heading{width:100%;margin:0 auto 32px}
+.project-content{width:100%;padding:0 32px 32px;margin:auto}
+.project-heading{position:sticky;top:0;z-index:1;box-sizing:border-box;width:calc(100% + 64px);margin:0 -32px;padding:32px 88px 32px 32px;background:#fff}
 .project-heading h1{font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-weight:500;font-size:24px;line-height:1.2;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
 .project-body{width:100%;margin:auto;display:flex;flex-direction:column;align-items:center;gap:48px;font-size:16px;line-height:1.6;letter-spacing:-.01em;font-weight:400;color:#000;overflow-wrap:anywhere}
 .project-body>*{width:100%;max-width:426px;margin:0}
@@ -147,7 +147,6 @@ html.project-open{overflow:hidden}
 .project-body figure figcaption{max-width:426px;margin:12px auto 0;font-size:14px;color:#777}
 @media(max-width:699px){
  .project-dialog{width:calc(100% - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
- .project-close{top:8px;right:8px}
  .project-body{gap:36px}
 }
 @media(max-width:480px){
@@ -467,8 +466,6 @@ body.work-page .work-filter{position:absolute;z-index:3;top:calc(var(--work-head
   .gallery.carousel-ready .work-project-link{-webkit-tap-highlight-color:transparent}
 }
 
-/* Reserve the close-control gutter in the title only, not the artwork. */
-.project-heading{padding-right:36px}
 @media(min-width:700px) and (max-width:1199px){
   .project-dialog{width:80vw}
 }
