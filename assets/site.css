@@ -576,3 +576,6 @@ body.work-page:has(.carousel-ready) .site-header.scroll-header nav{
 html:has(body.work-page .carousel-ready),
 body.work-page:has(.carousel-ready),
 body.work-page .gallery.carousel-ready{overscroll-behavior-x:contain}
+
+/* Continuous corners for artwork, elevated cards, and project dialogs. */
+.work-tile, .gallery.carousel-ready .work-project-link, .banner, .essay-body img, .thought, .thought::before, .project-dialog, .project-body img { corner-shape: squircle; }
