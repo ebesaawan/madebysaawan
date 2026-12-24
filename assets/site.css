@@ -579,3 +579,10 @@ body.work-page .gallery.carousel-ready{overscroll-behavior-x:contain}
 
 /* Continuous corners for artwork, elevated cards, and project dialogs. */
 .work-tile, .gallery.carousel-ready .work-project-link, .banner, .essay-body img, .thought, .thought::before, .project-dialog, .project-body img { corner-shape: squircle; }
+
+@supports (corner-shape: squircle) {
+  .work-tile, .gallery.carousel-ready .work-project-link, .banner,
+  .essay-body img, .thought, .thought::before, .project-dialog, .project-body img {
+    border-radius: 26px;
+  }
+}
