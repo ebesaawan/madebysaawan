@@ -586,6 +586,6 @@ body.work-page .gallery.carousel-ready{overscroll-behavior-x:contain}
     border-radius: 26px;
   }
   .work-tile, .gallery.carousel-ready .work-project-link {
-    border-radius: 32px;
+    border-radius: clamp(24px, 4.5vw, 48px);
   }
 }
