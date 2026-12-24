@@ -603,6 +603,43 @@ if(gallery){
  reduceMotion.addEventListener('change',()=>{if(reduceMotion.matches){stopCategoryMotion();finishSlide(true);if(closeTapAnimation)dismissProject()}});
  applyCategory();
  syncProject();
+
+ // A single, non-interactive swipe hint once the visible tiles have settled.
+ // Animate the individual translate property, leaving the carousel's track,
+ // selection, transforms and click targets under the normal navigation logic.
+ if(!category&&!d.open&&!reduceMotion.matches&&gallery.animate&&gallery.getAnimations&&CSS.supports('translate','1px 0px')&&tiles.length>1){
+  let hintCancelled=false,hintTimer=0,hintAnimations=[];
+  const hintEvents=new AbortController();
+  function cancelHint(){
+   hintCancelled=true;
+   clearTimeout(hintTimer);
+   hintAnimations.forEach(animation=>animation.cancel());
+   hintAnimations=[];
+   hintEvents.abort();
+  }
+  const options={capture:true,passive:true,signal:hintEvents.signal};
+  ['pointerdown','touchstart','wheel','keydown'].forEach(type=>document.addEventListener(type,cancelHint,options));
+  ['resize','popstate','pagehide'].forEach(type=>window.addEventListener(type,cancelHint,options));
+  reduceMotion.addEventListener('change',cancelHint,{signal:hintEvents.signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelHint()},{signal:hintEvents.signal});
+  requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+   if(hintCancelled)return;
+   const visible=visibleTiles();
+   const entrance=visible.flatMap(tile=>tile.getAnimations().filter(animation=>animation.animationName==='intro-content-reveal'));
+   await Promise.allSettled(entrance.map(animation=>animation.finished));
+   if(hintCancelled)return;
+   hintTimer=setTimeout(()=>{
+    if(hintCancelled||reduceMotion.matches||document.hidden||categoryMotion||slideMotion||d.open||category||!visibleTiles().some(tile=>tile.dataset.slot==='next')){cancelHint();return}
+    const shift=Math.round(Math.min(52,Math.max(28,gallery.clientWidth*.055)));
+    hintAnimations=visibleTiles().map(tile=>tile.animate([
+     {translate:'0px 0px',offset:0,easing:'cubic-bezier(.2,.75,.25,1)'},
+     {translate:`-${shift}px 0px`,offset:.45,easing:'cubic-bezier(.4,0,.2,1)'},
+     {translate:'0px 0px',offset:1}
+    ],{duration:900}));
+    Promise.allSettled(hintAnimations.map(animation=>animation.finished)).then(cancelHint);
+   },160);
+  }));
+ }
 }
 
 /* Direction-aware compact header. Ignore tiny reversals and iOS overscroll,
