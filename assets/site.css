@@ -585,4 +585,7 @@ body.work-page .gallery.carousel-ready{overscroll-behavior-x:contain}
   .essay-body img, .thought, .thought::before, .project-dialog, .project-body img {
     border-radius: 26px;
   }
+  .work-tile, .gallery.carousel-ready .work-project-link {
+    border-radius: 32px;
+  }
 }
